@@ -2,17 +2,22 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import User from '../Models/User.js';
 
-await mongoose.connect(process.env.MONGO_URI);
+const { ADMIN_EMAIL, ADMIN_PASSWORD, MONGO_URI } = process.env;
+if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD in .env first');
+  process.exit(1);
+}
 
-const email = 'admin@wanderbd.com';
-let admin = await User.findOne({ email });
-if (!admin) admin = new User({ name: 'Super Admin', email });
+await mongoose.connect(MONGO_URI);
 
-admin.password = 'Admin@123';   // re-hashed on save
+let admin = await User.findOne({ email: ADMIN_EMAIL.toLowerCase() });
+if (!admin) admin = new User({ name: 'Super Admin', email: ADMIN_EMAIL });
+
+admin.password = ADMIN_PASSWORD; // re-hashed on save by the User model
 admin.role = 'admin';
 admin.isBlocked = false;
 admin.isApproved = true;
 await admin.save();
 
-console.log('Admin ready → admin@wanderbd.com / Admin@123');
+console.log(`Admin ready: ${ADMIN_EMAIL}`);
 await mongoose.disconnect();
