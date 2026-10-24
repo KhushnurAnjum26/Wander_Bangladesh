@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { api } from "../../config/api";
-import { LiveUsers, LiveApprovals } from "./AdminLive";
+import { LiveUsers, LiveApprovals, LiveBookings, LivePayments, LiveContent, LiveReports } from "./AdminLive";
 const adminContent = {
   label: "Admin",
   eyebrow: "Operations command center",
@@ -14,6 +14,7 @@ const adminContent = {
     { label: "Agencies", icon: "▣" },
     { label: "Travelers", icon: "♙" },
     { label: "Approvals", icon: "✓" },
+    { label: "Bookings", icon: "▦" },
     { label: "Payouts", icon: "৳" },
     { label: "Content", icon: "▤" },
     { label: "Reports", icon: "▥" },
@@ -210,6 +211,19 @@ function Overview({ onNavigate }) {
       ]
     : adminContent.metrics;
 
+  const months = stats?.monthlyRevenue || [];
+  const maxRev = Math.max(...months.map((m) => m.revenue), 1);
+  const chartBars = months.length
+    ? months.map((m) => ({ height: Math.max(8, (m.revenue / maxRev) * 200), label: `${m.month}: ৳${m.revenue.toLocaleString()}` }))
+    : Array.from({ length: 12 }, () => ({ height: 8, label: "No data yet" }));
+
+  const recent = [
+    stats && { title: `${stats.pendingAgencies} agencies awaiting review`, meta: "Agency applications", status: "Review", go: "Approvals" },
+    stats && { title: `${stats.pendingBookings} bookings pending`, meta: `${stats.bookings} bookings in total`, status: "Bookings", go: "Bookings" },
+    stats && { title: `${stats.openReports} open reports`, meta: "User reports", status: "Reports", go: "Reports" },
+  ].filter(Boolean);
+  const activityList = recent.length ? recent : activities.map((a) => ({ ...a, go: "Approvals" }));
+
   return (
     <>
       <div className="grid md:grid-cols-3 gap-4 mb-8">
@@ -256,13 +270,14 @@ function Overview({ onNavigate }) {
 
           <div className="p-6">
             <div className="h-56 flex items-end gap-3 border-b border-mist/60">
-              {[38, 52, 45, 68, 61, 82, 74, 96, 78, 108, 92, 118].map(
-                (height, index) => (
+              {chartBars.map(
+                ({ height, label }, index) => (
                   <div
                     key={index}
                     className="flex-1 flex items-end h-full group"
                   >
                     <div
+                      title={label}
                       className="w-full bg-forest/15 group-hover:bg-earth rounded-t-md transition-colors"
                       style={{ height }}
                     />
@@ -271,11 +286,15 @@ function Overview({ onNavigate }) {
               )}
             </div>
             <div className="flex justify-between text-xs text-bark/40 mt-3">
-              <span>Jan</span>
-              <span>Apr</span>
-              <span>Jul</span>
-              <span>Oct</span>
-              <span>Dec</span>
+              {stats?.monthlyRevenue?.length ? (
+                <>
+                  <span>{stats.monthlyRevenue[0].month}</span>
+                  <span>Monthly revenue</span>
+                  <span>{stats.monthlyRevenue[stats.monthlyRevenue.length - 1].month}</span>
+                </>
+              ) : (
+                <span className="w-full text-center">Revenue chart fills in once payments are recorded</span>
+              )}
             </div>
           </div>
         </section>
@@ -291,10 +310,10 @@ function Overview({ onNavigate }) {
           </div>
 
           <div className="divide-y divide-mist/40">
-            {activities.map((activity) => (
+            {activityList.map((activity) => (
               <button
                 key={activity.title}
-                onClick={() => onNavigate("Approvals")}
+                onClick={() => onNavigate(activity.go)}
                 className="w-full text-left p-5 flex gap-3 hover:bg-cream-dark/50"
               >
                 <AdminIcon>✓</AdminIcon>
@@ -321,7 +340,7 @@ function Overview({ onNavigate }) {
             Operational insight
           </p>
           <h2 className="font-[var(--font-display)] text-2xl font-light">
-            Seven agencies are ready for verification
+            {stats ? `${stats.pendingAgencies} ${stats.pendingAgencies === 1 ? "agency is" : "agencies are"} ready for verification` : "Agencies waiting for verification"}
           </h2>
           <p className="text-cream/60 text-sm mt-2">
             Review partner credentials to keep the marketplace trusted and up
@@ -460,6 +479,11 @@ export default function AdminDashboard({ user, onExit = () => {}, onLogout = onE
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState("");
 
+  const [pendingCount, setPendingCount] = useState(0);
+  const loadPending = () =>
+    api("/admin/agencies?status=pending&limit=1").then((d) => setPendingCount(d.total)).catch(() => {});
+  useEffect(() => { loadPending(); }, []);
+
   const navigate = (page) => {
     setActiveNav(page);
     setSelectedDetail("");
@@ -512,9 +536,9 @@ export default function AdminDashboard({ user, onExit = () => {}, onLogout = onE
             >
               <span className="w-6 text-center text-lg">{item.icon}</span>
               {item.label}
-              {item.label === "Approvals" && (
+              {item.label === "Approvals" && pendingCount > 0 && (
                 <span className="ml-auto bg-earth text-cream text-xs rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">
-                  7
+                  {pendingCount}
                 </span>
               )}
             </button>
@@ -628,7 +652,15 @@ export default function AdminDashboard({ user, onExit = () => {}, onLogout = onE
           ) : activeNav === "Travelers" ? (
             <LiveUsers role="traveller" />
           ) : activeNav === "Approvals" ? (
-            <LiveApprovals />
+            <LiveApprovals onChange={loadPending} />
+          ) : activeNav === "Bookings" ? (
+            <LiveBookings />
+          ) : activeNav === "Payouts" ? (
+            <LivePayments />
+          ) : activeNav === "Content" ? (
+            <LiveContent />
+          ) : activeNav === "Reports" ? (
+            <LiveReports />
           ) : (
             <WorkspacePage
               page={activeNav}
