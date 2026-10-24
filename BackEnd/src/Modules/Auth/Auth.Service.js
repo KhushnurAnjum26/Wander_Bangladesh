@@ -1,4 +1,5 @@
 import User from '../../Models/User.js';
+import Agency from '../../Models/Agency.js';
 import generateToken from '../../Utils/GenerateToken.js';
 import { ApiError } from '../../Utils/ApiResponse.js';
 
@@ -10,7 +11,10 @@ export const registerUser = async ({ name, email, password, role = 'traveller' }
   if (!name || !email || !password) throw new ApiError(400, 'All fields are required');
   if (!['traveller', 'agency'].includes(role)) throw new ApiError(400, 'Invalid role');
   if (await User.findOne({ email })) throw new ApiError(409, 'Email already registered');
+
   const user = await User.create({ name, email, password, role, isApproved: role !== 'agency' });
+  if (role === 'agency') await Agency.create({ user: user._id, companyName: name }); // ← new line
+
   return { token: generateToken(user._id), user: publicUser(user) };
 };
 
