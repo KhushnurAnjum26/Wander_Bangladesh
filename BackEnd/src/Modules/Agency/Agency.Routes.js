@@ -7,6 +7,9 @@ import * as Booking from './AgencyBooking.Controller.js';
 import * as Customer from './AgencyCustomer.Controller.js';
 import * as Payment from './AgencyPayment.Controller.js';
 import * as Search from './AgencySearch.Controller.js';
+import analyticsRoutes from './AgencyAnalytics.Routes.js';
+import notificationRoutes from './AgencyNotification.Routes.js';
+import messageRoutes from './AgencyMessage.Routes.js';
 
 const router = Router();
 
@@ -39,6 +42,9 @@ router.get('/payments/:id/status', Payment.status);
 // Search
 router.get('/search', Search.search);                    // ?q=tea&type=trips|guests|bookings
 
-// Next batches add: analytics, notifications, messages
+// Analytics, Notifications, Messages (each has its own routes file)
+router.use('/analytics', analyticsRoutes);               // /revenue, /booking-trends, /customers
+router.use('/notifications', notificationRoutes);        // /, /unread-count, /read-all, /:id/read, /:id
+router.use('/messages', messageRoutes);                  // /conversations, /conversations/:id, /send
 
 export default router;
