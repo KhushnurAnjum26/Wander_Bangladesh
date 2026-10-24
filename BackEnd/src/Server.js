@@ -10,6 +10,7 @@ import divisionRoutes from './Modules/Divisions/Division.Routes.js';
 import adminRoutes from './Modules/Admin/Admin.Routes.js';
 // Uncomment ONLY after all 3 files (Service, Controller, Routes) exist:
 import packageRoutes from './Modules/Packages/Package.Routes.js';
+import agencyRoutes from './Modules/Agency/Agency.Routes.js'; // ← নতুন
 // import bookingRoutes from './Modules/Bookings/Booking.Routes.js';
 // import paymentRoutes from './Modules/Payments/Payment.Routes.js';
 // import reviewRoutes  from './Modules/Reviews/Review.Routes.js';
@@ -28,6 +29,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/divisions', divisionRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/packages', packageRoutes);
+app.use('/api/agency', agencyRoutes); // ← নতুন
 // app.use('/api/bookings', bookingRoutes);
 // app.use('/api/payments', paymentRoutes);
 // app.use('/api/reviews', reviewRoutes);
