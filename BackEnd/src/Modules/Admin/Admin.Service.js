@@ -5,6 +5,7 @@ import Booking from '../../Models/Booking.js';
 import Payment from '../../Models/Payment.js';
 import Report from '../../Models/Report.js';
 import Review from '../../Models/Review.js';
+import { sslcz } from '../../Config/Payment.js';
 import { ApiError } from '../../Utils/ApiResponse.js';
 
 // helper: ?page=1&limit=10
@@ -14,6 +15,9 @@ const paginate = (q) => {
   return { page, limit, skip: (page - 1) * limit };
 };
 const listResult = (items, total, page, limit) => ({ items, total, page, pages: Math.ceil(total / limit) });
+
+// Platform commission, e.g. COMMISSION_RATE=0.1 in .env → 10%
+const commissionRate = () => Number(process.env.COMMISSION_RATE ?? 0.1);
 
 // ───────── DASHBOARD ─────────
 export const getStats = async () => {
@@ -36,9 +40,11 @@ export const getStats = async () => {
       ]),
     ]);
 
+  const totalRevenue = revenueAgg[0]?.total || 0;
   return {
     users, travellers, agencies, pendingAgencies, packages, bookings, pendingBookings, openReports,
-    totalRevenue: revenueAgg[0]?.total || 0,
+    totalRevenue,
+    platformCommission: Math.round(totalRevenue * commissionRate()),
     monthlyRevenue: monthly.reverse().map((m) => ({ month: `${m._id.y}-${String(m._id.m).padStart(2, '0')}`, revenue: m.revenue, count: m.count })),
   };
 };
@@ -116,6 +122,32 @@ export const rejectAgency = async (agencyId, reason = '') => {
   return agency;
 };
 
+// Earnings per agency from successful payments, minus platform commission
+export const getAgencyEarnings = async () => {
+  const rate = commissionRate();
+  const rows = await Payment.aggregate([
+    { $match: { status: 'success' } },
+    { $lookup: { from: 'bookings', localField: 'booking', foreignField: '_id', as: 'booking' } },
+    { $unwind: '$booking' },
+    { $group: { _id: '$booking.agency', gross: { $sum: '$amount' }, payments: { $sum: 1 } } },
+    { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'agency' } },
+    { $unwind: { path: '$agency', preserveNullAndEmptyArrays: true } },
+    { $sort: { gross: -1 } },
+  ]);
+  return {
+    commissionRate: rate,
+    items: rows.map((r) => ({
+      agencyId: r._id,
+      name: r.agency?.name || 'Deleted agency',
+      email: r.agency?.email || '',
+      payments: r.payments,
+      gross: r.gross,
+      commission: Math.round(r.gross * rate),
+      payout: Math.round(r.gross * (1 - rate)),
+    })),
+  };
+};
+
 // ───────── PACKAGES ─────────
 export const getPackages = async (q) => {
   const { page, limit, skip } = paginate(q);
@@ -179,6 +211,32 @@ export const getPayments = async (q) => {
   return listResult(items, total, page, limit);
 };
 
+// Refund a successful payment. manual=true → just record it (e.g. refunded by cash/bank transfer)
+export const refundPayment = async (id, { note = '', manual = false } = {}) => {
+  const payment = await Payment.findById(id);
+  if (!payment) throw new ApiError(404, 'Payment not found');
+  if (payment.status !== 'success') throw new ApiError(400, 'Only successful payments can be refunded');
+
+  if (!manual) {
+    if (!payment.bankTranId) throw new ApiError(400, 'No bank transaction ID stored for this payment — use manual refund');
+    const res = await sslcz().initiateRefund({
+      refund_amount: payment.amount,
+      refund_remarks: note || 'Refund by Wander Bangladesh',
+      bank_tran_id: payment.bankTranId,
+      refe_id: payment.transactionId,
+    });
+    if (res?.status !== 'success') throw new ApiError(502, res?.errorReason || 'Gateway refused the refund — try manual refund');
+    payment.refundRefId = res.refund_ref_id;
+  }
+
+  payment.status = 'refunded';
+  payment.refundNote = note;
+  payment.refundedAt = new Date();
+  await payment.save();
+  await Booking.findByIdAndUpdate(payment.booking, { paymentStatus: 'refunded', status: 'cancelled' });
+  return payment;
+};
+
 // ───────── REPORTS ─────────
 export const getReports = async (q) => {
   const { page, limit, skip } = paginate(q);
@@ -198,10 +256,21 @@ export const resolveReport = async (id, { status = 'resolved', adminNote = '' })
 };
 
 // ───────── REVIEWS ─────────
+export const getReviews = async (q) => {
+  const { page, limit, skip } = paginate(q);
+  const filter = {};
+  if (q.maxRating) filter.rating = { $lte: +q.maxRating }; // e.g. ?maxRating=2 → low ratings
+  const [items, total] = await Promise.all([
+    Review.find(filter).populate('user', 'name email').populate('package', 'title')
+      .sort('-createdAt').skip(skip).limit(limit),
+    Review.countDocuments(filter),
+  ]);
+  return listResult(items, total, page, limit);
+};
+
 export const deleteReview = async (id) => {
   const review = await Review.findByIdAndDelete(id);
   if (!review) throw new ApiError(404, 'Review not found');
-  // recalc package rating
   const [agg] = await Review.aggregate([{ $match: { package: review.package } }, { $group: { _id: null, avg: { $avg: '$rating' } } }]);
   await Package.findByIdAndUpdate(review.package, { rating: agg ? +agg.avg.toFixed(1) : 0 });
 };

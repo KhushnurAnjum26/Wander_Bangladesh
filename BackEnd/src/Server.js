@@ -13,7 +13,7 @@ import packageRoutes from './Modules/Packages/Package.Routes.js';
 import bookingRoutes from './Modules/Bookings/Booking.Routes.js';
 import paymentRoutes from './Modules/Payments/Payment.Routes.js';
 // import reviewRoutes  from './Modules/Reviews/Review.Routes.js';
-// import reportRoutes  from './Modules/Reports/Report.Routes.js';
+import reportRoutes  from './Modules/Reports/Report.Routes.js';
 
 const app = express();
 
@@ -31,7 +31,7 @@ app.use('/api/packages', packageRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/payments', paymentRoutes);
 // app.use('/api/reviews', reviewRoutes);
-// app.use('/api/reports', reportRoutes);
+app.use('/api/reports', reportRoutes);
 
 app.use((req, res) => res.status(404).json({ success: false, message: `Route not found: ${req.originalUrl}` }));
 app.use(errorHandler);

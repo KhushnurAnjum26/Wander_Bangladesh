@@ -18,6 +18,7 @@ export const removeUser = wrap(async (req, res) => { await S.deleteUser(req.para
 export const agencies = wrap(async (req, res) => sendSuccess(res, await S.getAgencies(req.query)));
 export const approve = wrap(async (req, res) => sendSuccess(res, await S.approveAgency(req.params.id), 'Agency approved'));
 export const reject = wrap(async (req, res) => sendSuccess(res, await S.rejectAgency(req.params.id, req.body.reason), 'Agency rejected'));
+export const earnings = wrap(async (req, res) => sendSuccess(res, await S.getAgencyEarnings()));
 
 // Packages
 export const packages = wrap(async (req, res) => sendSuccess(res, await S.getPackages(req.query)));
@@ -30,10 +31,12 @@ export const bookingStatus = wrap(async (req, res) => sendSuccess(res, await S.u
 
 // Payments
 export const payments = wrap(async (req, res) => sendSuccess(res, await S.getPayments(req.query)));
+export const refund = wrap(async (req, res) => sendSuccess(res, await S.refundPayment(req.params.id, req.body), 'Payment refunded'));
 
 // Reports
 export const reports = wrap(async (req, res) => sendSuccess(res, await S.getReports(req.query)));
 export const resolve = wrap(async (req, res) => sendSuccess(res, await S.resolveReport(req.params.id, req.body), 'Report updated'));
 
 // Reviews
+export const reviews = wrap(async (req, res) => sendSuccess(res, await S.getReviews(req.query)));
 export const removeReview = wrap(async (req, res) => { await S.deleteReview(req.params.id); sendSuccess(res, null, 'Review deleted'); });

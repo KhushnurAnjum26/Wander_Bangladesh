@@ -21,6 +21,7 @@ router.delete('/users/:id', C.removeUser);
 router.get('/agencies', C.agencies);              // ?status=pending
 router.patch('/agencies/:id/approve', C.approve);
 router.patch('/agencies/:id/reject', C.reject);   // body: { reason }
+router.get('/earnings', C.earnings);              // per-agency gross / commission / payout
 
 // Packages
 router.get('/packages', C.packages);              // ?division=sylhet&active=true&search=tea
@@ -33,12 +34,14 @@ router.patch('/bookings/:id/status', C.bookingStatus); // body: { status }
 
 // Payments
 router.get('/payments', C.payments);              // ?status=success
+router.post('/payments/:id/refund', C.refund);    // body: { note, manual: true|false }
 
 // Reports
 router.get('/reports', C.reports);                // ?status=open
 router.patch('/reports/:id', C.resolve);          // body: { status, adminNote }
 
 // Reviews
+router.get('/reviews', C.reviews);                // ?maxRating=2
 router.delete('/reviews/:id', C.removeReview);
 
 export default router;
