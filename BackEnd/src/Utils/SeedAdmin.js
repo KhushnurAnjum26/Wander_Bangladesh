@@ -5,13 +5,14 @@ import User from '../Models/User.js';
 await mongoose.connect(process.env.MONGO_URI);
 
 const email = 'admin@wanderbd.com';
-const exists = await User.findOne({ email });
-if (exists) {
-  exists.role = 'admin';
-  await exists.save();
-  console.log('Existing user promoted to admin');
-} else {
-  await User.create({ name: 'Super Admin', email, password: 'Admin@123', role: 'admin' });
-  console.log('Admin created → admin@wanderbd.com / Admin@123');
-}
+let admin = await User.findOne({ email });
+if (!admin) admin = new User({ name: 'Super Admin', email });
+
+admin.password = 'Admin@123';   // re-hashed on save
+admin.role = 'admin';
+admin.isBlocked = false;
+admin.isApproved = true;
+await admin.save();
+
+console.log('Admin ready → admin@wanderbd.com / Admin@123');
 await mongoose.disconnect();
