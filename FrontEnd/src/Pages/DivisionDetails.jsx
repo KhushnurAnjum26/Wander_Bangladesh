@@ -1,13 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { divisions as allDivisions } from "../data/bangladesh";
+import { divisions } from "../data/bangladesh";
 import BangladeshMap from "../components/BangladeshMap";
-
-// Only these divisions are live. Others belong to teammates.
-const ACTIVE_NAMES = ["dhaka", "chattogram","sylhet","mymensingh","barishal"];
-const divisions = allDivisions.filter((d) =>
-  ACTIVE_NAMES.some((n) => d.name.toLowerCase().includes(n))
-);
-const isActiveDivision = (id) => divisions.some((d) => d.id === id);
+import { api, getToken } from "../config/api";
 const SECTIONS = [
   { id: "overview", label: "Overview", icon: "📍" },
   { id: "map", label: "Map & Spots", icon: "🗺️" },
@@ -308,6 +302,7 @@ function DivisionDetail({ divisionId, onNavigate }) {
                     </div>
                     <p className="font-[var(--font-display)] font-semibold text-[#1e3d28] text-sm mb-1">{spot.name}</p>
                     <p className="text-xs text-[#6a5a48] leading-relaxed">{spot.description}</p>
+                    <SaveSpotButton divisionId={divisionId} name={spot.name} />
                   </div>
                 </div>)}
             </div>
@@ -514,6 +509,36 @@ function DivisionDetail({ divisionId, onNavigate }) {
       </div>
     </div>;
 }
+function SaveSpotButton({ divisionId, name }) {
+  const [state, setState] = useState("idle"); // idle | saving | saved | error
+  const [msg, setMsg] = useState("");
+  const save = async (e) => {
+    e.stopPropagation();
+    if (!getToken()) {
+      setState("error");
+      setMsg("Sign in through the Portal to save places.");
+      return;
+    }
+    setState("saving");
+    try {
+      await api.savePlace({ divisionId, name });
+      setState("saved");
+    } catch (err) {
+      setState("error");
+      setMsg(err.message);
+    }
+  };
+  return <div className="mt-3">
+      <button
+    onClick={save}
+    disabled={state === "saving" || state === "saved"}
+    className={`text-xs font-semibold transition-colors ${state === "saved" ? "text-[#2d5a3c]" : "text-[#c4602a] hover:text-[#9e4c20]"}`}
+  >
+        {state === "saved" ? "♥ Saved to your portal" : state === "saving" ? "Saving…" : "♡ Save this place"}
+      </button>
+      {state === "error" && <p className="text-[10px] text-[#9e4c20] mt-1">{msg}</p>}
+    </div>;
+}
 function SectionTitle({
   label,
   subtitle,
@@ -631,26 +656,3 @@ function FacilityCard({ facility }) {
 export {
   DivisionDetail as default
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
