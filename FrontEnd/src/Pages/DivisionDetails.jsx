@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { divisions } from "../data/bangladesh";
 import BangladeshMap from "../components/BangladeshMap";
-import { api, getToken } from "../api";
+import { api, getToken } from "../config/api";
 const SECTIONS = [
   { id: "overview", label: "Overview", icon: "📍" },
   { id: "map", label: "Map & Spots", icon: "🗺️" },
@@ -40,6 +40,11 @@ function DivisionDetail({ divisionId, onNavigate }) {
   });
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    setActiveSection("overview");
+    setSelectedSpot(0);
+    setFacilityFilter("all");
+    setActivityFilter("all");
   }, [divisionId]);
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -91,15 +96,21 @@ function DivisionDetail({ divisionId, onNavigate }) {
             <button onClick={() => onNavigate("home")} className="hover:text-[#f5ede0] transition-colors">
               Home
             </button>
+
             <span>/</span>
             <button onClick={() => onNavigate("divisions")} className="hover:text-[#f5ede0] transition-colors">
               Divisions
             </button>
+
             <span>/</span>
-            <span className="text-[#f5ede0]">{division.name}</span>
+
+            <span className="text-[#f5ede0]">
+              {division.name}
+            </span>
           </nav>
 
           <div className="flex items-end justify-between gap-8 flex-wrap">
+            {/* Division title */}
             <div>
               <p
     className="text-xs font-semibold tracking-[0.2em] uppercase mb-3"
@@ -107,9 +118,11 @@ function DivisionDetail({ divisionId, onNavigate }) {
   >
                 Bangladesh Division
               </p>
+
               <h1 className="font-[var(--font-display)] text-[#f5ede0] text-4xl md:text-6xl font-light leading-tight mb-3">
                 {division.name}
               </h1>
+
               <p className="text-[#c8d8c0] text-lg md:text-xl italic font-[var(--font-display)] font-light">
                 {division.tagline}
               </p>
@@ -162,9 +175,14 @@ function DivisionDetail({ divisionId, onNavigate }) {
     className="py-16 border-b border-[#d4c8b8]"
   >
           <div className="grid md:grid-cols-2 gap-12 items-start">
+            {/* About */}
             <div>
               <SectionTitle label="About This Division" />
-              <p className="text-[#3a2a18] text-base leading-relaxed mb-6">{division.description}</p>
+
+              <p className="text-[#3a2a18] text-base leading-relaxed mb-6">
+                {division.description}
+              </p>
+
               <div className="grid grid-cols-2 gap-3">
                 {[
     { label: "Capital", value: division.capital, icon: "🏙️" },
@@ -185,10 +203,12 @@ function DivisionDetail({ divisionId, onNavigate }) {
     /* Tags & highlights */
   }
             <div>
+              {/* Highlights */}
               <div className="bg-[#ede3d2] rounded-2xl p-6 border border-[#d4c8b8] mb-6">
                 <h3 className="font-[var(--font-display)] text-[#1e3d28] text-sm font-semibold uppercase tracking-widest mb-4">
                   Highlights
                 </h3>
+
                 <div className="flex flex-wrap gap-2">
                   {division.tags.map((tag) => <span
     key={tag}
@@ -209,16 +229,29 @@ function DivisionDetail({ divisionId, onNavigate }) {
     onClick={() => setSelectedSpot(i)}
   >
                     <div className="w-20 h-20 flex-shrink-0 bg-[#d4c8b8] overflow-hidden">
-                      <img src={spot.image} alt={spot.name} className="w-full h-full object-cover" />
+                      <img
+                        src={spot.image}
+                        alt={spot.name}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
+
                     <div className="py-3 pr-4 flex-1 min-w-0">
                       <span
     className="text-[10px] font-bold tracking-wider uppercase text-[#c4602a]"
   >
                         {spot.type}
                       </span>
-                      <p className="font-semibold text-[#1e3d28] text-sm">{spot.name}</p>
-                      <p className="text-xs text-[#6a5a48] truncate">{spot.description.substring(0, 60)}…</p>
+
+                      <p className="font-semibold text-[#1e3d28] text-sm">
+                        {spot.name}
+                      </p>
+
+                      <p className="text-xs text-[#6a5a48] truncate">
+                        {spot.description
+                          ? `${spot.description.substring(0, 60)}…`
+                          : ""}
+                      </p>
                     </div>
                   </div>)}
               </div>
@@ -296,13 +329,22 @@ function DivisionDetail({ divisionId, onNavigate }) {
     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1a2a18]/60 to-transparent" />
+
                   <div className="absolute bottom-3 left-4">
-                    <span className="text-xs font-medium text-[#f5ede0]/90">⭐ {area.highlight}</span>
+                    <span className="text-xs font-medium text-[#f5ede0]/90">
+                      ⭐ {area.highlight}
+                    </span>
                   </div>
                 </div>
+
                 <div className="p-5 bg-[#f5ede0]">
-                  <h3 className="font-[var(--font-display)] text-[#1e3d28] text-lg font-semibold mb-2">{area.name}</h3>
-                  <p className="text-sm text-[#4a3a28] leading-relaxed">{area.description}</p>
+                  <h3 className="font-[var(--font-display)] text-[#1e3d28] text-lg font-semibold mb-2">
+                    {area.name}
+                  </h3>
+
+                  <p className="text-sm text-[#4a3a28] leading-relaxed">
+                    {area.description}
+                  </p>
                 </div>
               </div>)}
           </div>
@@ -329,30 +371,53 @@ function DivisionDetail({ divisionId, onNavigate }) {
                     <span className="text-xl">
                       {route.type === "road" ? "🚗" : route.type === "air" ? "✈️" : "⛵"}
                     </span>
+
                     <div>
                       <span className="font-[var(--font-display)] font-semibold text-[#1e3d28] text-base">
                         {route.from}
                       </span>
-                      <span className="text-[#8a7a68] mx-2">→</span>
+
+                      <span className="text-[#8a7a68] mx-2">
+                        →
+                      </span>
+
                       <span className="font-[var(--font-display)] font-semibold text-[#1e3d28] text-base">
                         {route.to}
                       </span>
                     </div>
                   </div>
-                  <p className="text-xs text-[#6a5a48] ml-9">{route.notes}</p>
+
+                  <p className="text-xs text-[#6a5a48] ml-9">
+                    {route.notes}
+                  </p>
                 </div>
+
                 <div className="flex md:flex-col gap-4 md:gap-1 md:text-right flex-wrap">
                   <div>
-                    <div className="text-[#1e3d28] font-semibold text-sm">{route.distance}</div>
-                    <div className="text-[10px] text-[#8a7a68]">Distance</div>
+                    <div className="text-[#1e3d28] font-semibold text-sm">
+                      {route.distance}
+                    </div>
+                    <div className="text-[10px] text-[#8a7a68]">
+                      Distance
+                    </div>
                   </div>
+
                   <div>
-                    <div className="text-[#1e3d28] font-semibold text-sm">{route.duration}</div>
-                    <div className="text-[10px] text-[#8a7a68]">Duration</div>
+                    <div className="text-[#1e3d28] font-semibold text-sm">
+                      {route.duration}
+                    </div>
+                    <div className="text-[10px] text-[#8a7a68]">
+                      Duration
+                    </div>
                   </div>
+
                   <div>
-                    <div className="text-[#c4602a] font-semibold text-sm">{route.costUSD}</div>
-                    <div className="text-[10px] text-[#8a7a68]">Est. Cost</div>
+                    <div className="text-[#c4602a] font-semibold text-sm">
+                      {route.costUSD}
+                    </div>
+                    <div className="text-[10px] text-[#8a7a68]">
+                      Est. Cost
+                    </div>
                   </div>
                 </div>
               </div>)}
@@ -386,7 +451,12 @@ function DivisionDetail({ divisionId, onNavigate }) {
     className="py-16 border-b border-[#d4c8b8]"
   >
           <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
-            <SectionTitle label="Activities" subtitle="Things to do in the division" noMargin />
+            <SectionTitle
+              label="Activities"
+              subtitle="Things to do in the division"
+              noMargin
+            />
+
             <div className="flex gap-2 flex-wrap">
               {["all", "adventure", "cultural", "nature", "water", "wellness"].map((cat) => <button
     key={cat}
@@ -397,6 +467,7 @@ function DivisionDetail({ divisionId, onNavigate }) {
                 </button>)}
             </div>
           </div>
+
           <div className="grid md:grid-cols-2 gap-4">
             {filteredActivities.map((a, i) => <ActivityCard key={i} activity={a} />)}
           </div>
@@ -413,7 +484,12 @@ function DivisionDetail({ divisionId, onNavigate }) {
     className="py-16"
   >
           <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
-            <SectionTitle label="Facilities & Services" subtitle="Washrooms, religious institutions, medical & info" noMargin />
+            <SectionTitle
+              label="Facilities & Services"
+              subtitle="Washrooms, religious institutions, medical & info"
+              noMargin
+            />
+
             <div className="flex gap-2 flex-wrap">
               {["all", "washroom", "religious", "medical", "information", "wellness"].map((type) => <button
     key={type}
@@ -478,8 +554,13 @@ function RestaurantCard({ restaurant }) {
   return <div className="bg-[#ede3d2] border border-[#d4c8b8] rounded-2xl p-5 hover:border-[#1e3d28] transition-colors">
       <div className="flex items-start justify-between mb-3">
         <div>
-          <h4 className="font-[var(--font-display)] text-[#1e3d28] font-semibold text-base">{restaurant.name}</h4>
-          <p className="text-xs text-[#6a5a48]">{restaurant.cuisine}</p>
+          <h4 className="font-[var(--font-display)] text-[#1e3d28] font-semibold text-base">
+            {restaurant.name}
+          </h4>
+
+          <p className="text-xs text-[#6a5a48]">
+            {restaurant.cuisine}
+          </p>
         </div>
         <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${restaurant.priceRange === "$" ? "border-green-300 text-green-700 bg-green-50" : restaurant.priceRange === "$$" ? "border-amber-300 text-amber-700 bg-amber-50" : "border-red-300 text-red-700 bg-red-50"}`}>
           {restaurant.priceRange}
@@ -493,7 +574,10 @@ function RestaurantCard({ restaurant }) {
 
       <div className="bg-[#f5ede0] rounded-xl px-3 py-2 mb-2">
         <p className="text-xs text-[#4a3a28]">
-          <span className="font-medium text-[#c4602a]">Speciality: </span>
+          <span className="font-medium text-[#c4602a]">
+            Speciality:{" "}
+          </span>
+
           {restaurant.speciality}
         </p>
       </div>
@@ -507,21 +591,39 @@ function RestaurantCard({ restaurant }) {
 function ActivityCard({ activity }) {
   return <div className="bg-[#ede3d2] border border-[#d4c8b8] rounded-2xl p-5 hover:border-[#1e3d28] hover:shadow-sm transition-all">
       <div className="flex items-start gap-3 mb-3">
-        <span className="text-2xl">{activity.icon}</span>
+        <span className="text-2xl">
+          {activity.icon}
+        </span>
+
         <div className="flex-1 min-w-0">
           <h4 className="font-[var(--font-display)] text-[#1e3d28] font-semibold text-base leading-tight">
             {activity.name}
           </h4>
+
           <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${DIFFICULTY_COLOR[activity.difficulty]}`}>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+                DIFFICULTY_COLOR[activity.difficulty] ||
+                "bg-gray-100 text-gray-700"
+              }`}
+            >
               {activity.difficulty}
             </span>
-            <span className="text-xs text-[#8a7a68]">{activity.duration}</span>
+
+            <span className="text-xs text-[#8a7a68]">
+              {activity.duration}
+            </span>
           </div>
         </div>
+
         <div className="text-right flex-shrink-0">
-          <div className="font-semibold text-[#c4602a] text-sm">{activity.costUSD}</div>
-          <div className="text-[10px] text-[#8a7a68]">per person</div>
+          <div className="font-semibold text-[#c4602a] text-sm">
+            {activity.costUSD}
+          </div>
+
+          <div className="text-[10px] text-[#8a7a68]">
+            per person
+          </div>
         </div>
       </div>
       <p className="text-xs text-[#4a3a28] leading-relaxed">{activity.description}</p>
@@ -538,11 +640,15 @@ function FacilityCard({ facility }) {
           </span>
         </div>
       </div>
+
       <p className="text-xs text-[#6a5a48] flex items-center gap-1 mb-1">
-        <span>📍</span> {facility.location}
+        <span>📍</span>
+        {facility.location}
       </p>
+
       <p className="text-xs text-[#4a3a28] flex items-center gap-1 mb-1">
-        <span>💰</span> {facility.cost}
+        <span>💰</span>
+        {facility.cost}
       </p>
       {facility.notes && <p className="text-xs text-[#8a7a68] italic mt-1">{facility.notes}</p>}
     </div>;
