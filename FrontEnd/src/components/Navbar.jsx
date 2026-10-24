@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 
-export default function Navbar({ currentPage, onNavigate, user }) {
+export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -92,6 +92,22 @@ export default function Navbar({ currentPage, onNavigate, user }) {
               {dashboardLabel}
             </button>
           )}
+
+          {user ? (
+            <button
+              onClick={onLogout}
+              className="px-5 py-2 border border-[#1e3d28] text-[#1e3d28] bg-[#f5ede0] text-sm font-medium rounded-full hover:bg-[#1e3d28] hover:text-[#f5ede0] transition-colors"
+            >
+              Log out
+            </button>
+          ) : (
+            <button
+              onClick={() => onNavigate('login')}
+              className="ml-2 px-5 py-2 bg-[#c4602a] text-[#f5ede0] text-sm font-medium rounded-full hover:bg-[#a84f21] transition-colors"
+            >
+              Log in
+            </button>
+          )}
         </nav>
 
         {/* Mobile menu toggle */}
@@ -141,12 +157,28 @@ export default function Navbar({ currentPage, onNavigate, user }) {
             Divisions
           </button>
 
-          {dashboardLabel && (
+               {dashboardLabel && (
             <button
               onClick={openDashboard}
               className="px-5 py-2 bg-[#1e3d28] text-[#f5ede0] text-sm font-medium rounded-full text-center"
             >
               {dashboardLabel}
+            </button>
+          )}
+
+          {user ? (
+            <button
+              onClick={() => { onLogout(); setMenuOpen(false); }}
+              className="px-5 py-2 border border-[#1e3d28] text-[#1e3d28] text-sm font-medium rounded-full"
+            >
+              Log out
+            </button>
+          ) : (
+            <button
+              onClick={() => { onNavigate('login'); setMenuOpen(false); }}
+              className="px-5 py-2 bg-[#c4602a] text-[#f5ede0] text-sm font-medium rounded-full"
+            >
+              Log in
             </button>
           )}
         </div>
