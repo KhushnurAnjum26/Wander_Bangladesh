@@ -16,8 +16,8 @@ import divisionRoutes from './Modules/Divisions/Division.Routes.js';
 import adminRoutes from './Modules/Admin/Admin.Routes.js';
 // Uncomment ONLY after all 3 files (Service, Controller, Routes) exist:
 import packageRoutes from './Modules/Packages/Package.Routes.js';
-// import bookingRoutes from './Modules/Bookings/Booking.Routes.js';
-// import paymentRoutes from './Modules/Payments/Payment.Routes.js';
+import bookingRoutes from './Modules/Bookings/Booking.Routes.js';
+import paymentRoutes from './Modules/Payments/Payment.Routes.js';
 // import reviewRoutes  from './Modules/Reviews/Review.Routes.js';
 // import reportRoutes  from './Modules/Reports/Report.Routes.js';
 
@@ -34,8 +34,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/divisions', divisionRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/packages', packageRoutes);
-// app.use('/api/bookings', bookingRoutes);
-// app.use('/api/payments', paymentRoutes);
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/payments', paymentRoutes);
 // app.use('/api/reviews', reviewRoutes);
 // app.use('/api/reports', reportRoutes);
 
