@@ -5,6 +5,7 @@ import Home from './Pages/Home';
 import Divisions from './Pages/Divisions';
 import DivisionDetail from './Pages/DivisionDetails';
 import Admin from './Pages/Dashboards/Admin';
+import Agency from './Pages/Dashboards/Agency';
 import Traveller from './Pages/Dashboards/Traveller';
 import Login from './Pages/Auth/Login';
 import Register from './Pages/Auth/Register';
