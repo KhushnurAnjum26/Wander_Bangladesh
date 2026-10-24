@@ -1,0 +1,24 @@
+import User from '../../Models/User.js';
+import generateToken from '../../Utils/GenerateToken.js';
+import { ApiError } from '../../Utils/ApiResponse.js';
+
+const publicUser = (u) => ({
+  id: u._id, name: u.name, email: u.email, role: u.role, isApproved: u.isApproved,
+});
+
+export const registerUser = async ({ name, email, password, role = 'traveller' }) => {
+  if (!name || !email || !password) throw new ApiError(400, 'All fields are required');
+  if (!['traveller', 'agency'].includes(role)) throw new ApiError(400, 'Invalid role');
+  if (await User.findOne({ email })) throw new ApiError(409, 'Email already registered');
+  const user = await User.create({ name, email, password, role, isApproved: role !== 'agency' });
+  return { token: generateToken(user._id), user: publicUser(user) };
+};
+
+export const loginUser = async ({ email, password }) => {
+  const user = await User.findOne({ email }).select('+password');
+  if (!user || !(await user.matchPassword(password))) throw new ApiError(401, 'Invalid email or password');
+  if (user.isBlocked) throw new ApiError(403, 'Your account has been blocked');
+  return { token: generateToken(user._id), user: publicUser(user) };
+};
+
+export const getMe = (user) => publicUser(user);
