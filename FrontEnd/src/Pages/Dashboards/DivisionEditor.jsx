@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api } from '../../config/api';
+import { api, uploadImage } from '../../config/api';
 
 // Admin: edit every part of a division page (general info + all 6 sections) without touching the database.
 
@@ -134,13 +134,36 @@ function Field({ field, value, onChange }) {
   return (
     <div className={type === 'textarea' || type === 'image' ? 'sm:col-span-2' : ''}>
       <label className="block text-xs font-semibold text-bark/60 mb-1">{label}{required && <span className="text-earth"> *</span>}</label>
-      {type === 'image' ? (
-        <div className="flex gap-3 items-start">
-          <input value={value ?? ''} placeholder="https://… or /images/divisions/photo.jpg" onChange={(e) => set(e.target.value)} className={input} />
-          {value && <img src={value} alt="" className="w-20 h-14 object-cover rounded-lg border border-mist flex-shrink-0" onError={(e) => { e.currentTarget.style.opacity = 0.2; }} />}
-        </div>
-      ) : control}
+      {type === 'image' ? <ImageInput value={value} onChange={set} /> : control}
       {hint && <p className="text-[11px] text-bark/40 mt-1">{hint}</p>}
+    </div>
+  );
+}
+
+// Image field: paste a link OR upload a file from the computer
+function ImageInput({ value, onChange }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow picking the same file again
+    if (!file) return;
+    setBusy(true); setError('');
+    try { onChange(await uploadImage(file)); }
+    catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div>
+      <div className="flex gap-3 items-start">
+        <input value={value ?? ''} placeholder="https://… or upload →" onChange={(e) => onChange(e.target.value)} className={input} />
+        <label className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer border border-mist hover:border-forest ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
+          {busy ? 'Uploading…' : '⬆ Upload'}
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={pick} className="hidden" />
+        </label>
+        {value && <img src={value} alt="" className="w-20 h-14 object-cover rounded-lg border border-mist flex-shrink-0" onError={(e) => { e.currentTarget.style.opacity = 0.2; }} />}
+      </div>
+      {error && <p className="text-[11px] text-red-700 mt-1">{error}</p>}
     </div>
   );
 }

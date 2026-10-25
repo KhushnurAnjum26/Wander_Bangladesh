@@ -12,3 +12,17 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
   if (!res.ok) throw new Error(json.message || 'Request failed');
   return json.data;
 }
+
+// Upload an image file (admin only). Returns the image URL to save.
+export async function uploadImage(file) {
+  const form = new FormData();
+  form.append('image', file);
+  const res = await fetch('/api/admin/upload', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }, // no Content-Type: the browser sets it for FormData
+    body: form,
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.message || 'Upload failed');
+  return json.data.url;
+}

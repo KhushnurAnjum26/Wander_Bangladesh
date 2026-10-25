@@ -28,7 +28,7 @@ export const removePkg = wrap(async (req, res) => { await S.deletePackage(req.pa
 
 // Bookings
 export const bookings = wrap(async (req, res) => sendSuccess(res, await S.getBookings(req.query)));
-export const bookingStatus = wrap(async (req, res) => sendSuccess(res, await S.updateBookingStatus(req.params.id, req.body.status), 'Booking updated'));
+export const bookingStatus = wrap(async (req, res) => sendSuccess(res, await S.updateBookingStatus(req.params.id, req.body.status, req.body.refund), 'Booking updated'));
 
 // Payments
 export const payments = wrap(async (req, res) => sendSuccess(res, await S.getPayments(req.query)));
@@ -54,3 +54,11 @@ const sendCsv = (res, name, csv) => {
 };
 export const exportBookings = wrap(async (req, res) => sendCsv(res, 'bookings', await S.exportBookingsCsv(req.query)));
 export const exportPayments = wrap(async (req, res) => sendCsv(res, 'payments', await S.exportPaymentsCsv(req.query)));
+
+// Support inbox
+export const support = wrap(async (req, res) => sendSuccess(res, await S.getSupportRequests(req.query)));
+export const supportReply = wrap(async (req, res) => sendSuccess(res, await S.replySupport(req.params.id, req.body, req.user._id), 'Saved'));
+
+// Platform settings
+export const settings = wrap(async (req, res) => sendSuccess(res, await S.getPlatformSettings()));
+export const saveSettings = wrap(async (req, res) => sendSuccess(res, await S.updatePlatformSettings(req.body), 'Settings saved'));

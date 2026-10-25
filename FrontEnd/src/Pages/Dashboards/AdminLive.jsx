@@ -42,8 +42,13 @@ const Pill = ({ tone = 'neutral', children }) => {
 };
 const toneFor = (s) =>
   ({ confirmed: 'good', completed: 'good', paid: 'good', success: 'good', resolved: 'good', approved: 'good',
-     pending: 'warn', unpaid: 'warn', initiated: 'warn', open: 'warn',
+     pending: 'warn', unpaid: 'warn', initiated: 'warn', open: 'warn', 'in progress': 'warn',
      cancelled: 'bad', failed: 'bad', rejected: 'bad', refunded: 'bad' }[s] || 'neutral');
+// When cancelling a PAID booking: undefined = no refund, 'gateway' / 'manual' = refund, null = don't cancel
+function askRefund() {
+  if (!window.confirm('This booking is already paid. Refund the traveller as well?\n\nOK = yes, refund   ·   Cancel = cancel WITHOUT refund')) return undefined;
+  return window.confirm('How was / will the money be returned?\n\nOK = refund through SSLCommerz   ·   Cancel = I refunded manually (cash / bank)') ? 'gateway' : 'manual';
+}
 const taka = (n) => `৳${Number(n || 0).toLocaleString()}`;
 const date = (d) => (d ? new Date(d).toLocaleDateString() : '—');
 
@@ -156,6 +161,7 @@ export function LiveUsers({ role, currentUserId }) {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [creating, setCreating] = useState(false);
+  const [viewing, setViewing] = useState(null); // user id in the details popup
   const { rows, loading, error, reload, ...pager } = useList(
     `/admin/users?role=${role}&search=${encodeURIComponent(query)}`, [role, query]
   );
@@ -197,6 +203,7 @@ export function LiveUsers({ role, currentUserId }) {
           <button onClick={() => setCreating(true)} className="px-4 py-2 rounded-full bg-earth text-cream text-sm font-semibold">+ New admin</button>
         )}
       </div>
+      <UserDetails id={viewing} onClose={() => setViewing(null)} />
       {creating && <NewAccountForm role={role} onCancel={() => setCreating(false)} onCreated={() => { setCreating(false); reload(); }} />}
       {loading ? <Msg>Loading…</Msg> : error ? <Msg>{error}</Msg> : rows.length === 0 ? <Msg>No {ROLE_LABEL[role].toLowerCase()}s found</Msg> : (
         <div className="overflow-x-auto">
@@ -219,6 +226,7 @@ export function LiveUsers({ role, currentUserId }) {
                   </td>
                   <td>{date(u.createdAt)}</td>
                   <td className="text-right pr-6 space-x-3">
+                    <button onClick={() => setViewing(u._id)} className="text-xs font-semibold text-forest">View</button>
                     {!isMe(u) && <>
                       <button onClick={() => toggleBlock(u)} className="text-xs font-semibold text-earth">{u.isBlocked ? 'Unblock' : 'Block'}</button>
                       <button onClick={() => remove(u)} className="text-xs font-semibold text-red-600">Delete</button>
@@ -232,6 +240,131 @@ export function LiveUsers({ role, currentUserId }) {
       )}
       <Pager {...pager} loading={loading} />
     </Box>
+  );
+}
+
+// ───────── USER DETAILS POPUP ─────────
+function UserDetails({ id, onClose }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!id) return;
+    setData(null); setError('');
+    api(`/admin/users/${id}`).then(setData).catch((e) => setError(e.message));
+  }, [id]);
+
+  const u = data?.user;
+  const Stat = ({ label, value }) => (
+    <div className="rounded-xl bg-cream-dark/60 border border-mist/60 px-4 py-3">
+      <p className="font-[var(--font-display)] text-xl font-semibold text-forest">{value}</p>
+      <p className="text-[11px] uppercase tracking-wider text-bark/50 mt-0.5">{label}</p>
+    </div>
+  );
+  const Section = ({ title, children }) => (
+    <div className="mt-6"><p className="text-xs font-semibold uppercase tracking-wider text-bark/40 mb-2">{title}</p>{children}</div>
+  );
+  const Line = ({ children }) => <div className="px-4 py-2.5 flex items-center justify-between gap-3 text-sm border-b border-mist/40 last:border-0">{children}</div>;
+
+  return (
+    <Modal isOpen={!!id} onClose={onClose}>
+      <div className="p-6 md:p-8">
+        {error ? <p className="text-red-700">{error}</p> : !u ? <p className="text-bark/50">Loading…</p> : (
+          <>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-earth">{u.role}</p>
+            <h3 className="font-[var(--font-display)] text-2xl font-semibold text-forest mt-1">{data.agency?.companyName || u.name}</h3>
+            <p className="text-sm text-bark/60 mt-1">{u.name !== data.agency?.companyName && data.agency ? `${u.name} · ` : ''}{u.email}{u.phone ? ` · ${u.phone}` : ''}</p>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {u.isBlocked ? <Pill tone="bad">Blocked</Pill> : u.isApproved ? <Pill tone="good">Active</Pill> : <Pill tone="warn">Pending approval</Pill>}
+              <Pill>Joined {date(u.createdAt)}</Pill>
+              {(u.city || u.country) && <Pill>{[u.city, u.country].filter(Boolean).join(', ')}</Pill>}
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 mt-6">
+              {u.role === 'agency' ? <>
+                <Stat label="Packages" value={data.packages.length} />
+                <Stat label="Bookings received" value={data.agencyBookings} />
+                <Stat label="Live packages" value={data.packages.filter((p) => p.isActive).length} />
+              </> : <>
+                <Stat label="Bookings" value={data.bookings.length} />
+                <Stat label="Total paid" value={taka(data.totalSpent)} />
+                <Stat label="Support requests" value={data.supportRequests.length} />
+              </>}
+            </div>
+
+            {data.agency && (
+              <Section title="Agency profile">
+                <div className="rounded-xl border border-mist/60 overflow-hidden">
+                  <Line><span className="text-bark/50">Status</span><Pill tone={toneFor(data.agency.status)}>{data.agency.status}</Pill></Line>
+                  <Line><span className="text-bark/50">Trade licence</span><span>{data.agency.licenseNumber || '—'}</span></Line>
+                  <Line><span className="text-bark/50">Phone</span><span>{data.agency.phone || '—'}</span></Line>
+                  <Line><span className="text-bark/50">Division</span><span className="capitalize">{data.agency.division || '—'}</span></Line>
+                  <Line><span className="text-bark/50">Address</span><span>{data.agency.address || '—'}</span></Line>
+                </div>
+              </Section>
+            )}
+
+            {u.role === 'agency' && (
+              <Section title="Packages">
+                {data.packages.length === 0 ? <p className="text-sm text-bark/50">No packages yet.</p> : (
+                  <div className="rounded-xl border border-mist/60 overflow-hidden">
+                    {data.packages.map((p) => (
+                      <Line key={p._id}>
+                        <span className="font-medium text-forest truncate">{p.title}</span>
+                        <span className="text-bark/50 capitalize">{p.division}</span>
+                        <span>{taka(p.price)}</span>
+                        {p.isActive ? <Pill tone="good">Live</Pill> : <Pill tone="bad">Hidden</Pill>}
+                      </Line>
+                    ))}
+                  </div>
+                )}
+              </Section>
+            )}
+
+            {u.role !== 'agency' && (
+              <Section title="Recent bookings">
+                {data.bookings.length === 0 ? <p className="text-sm text-bark/50">No bookings yet.</p> : (
+                  <div className="rounded-xl border border-mist/60 overflow-hidden">
+                    {data.bookings.map((b) => (
+                      <Line key={b._id}>
+                        <span className="font-medium text-forest truncate">{b.package?.title || b.title}</span>
+                        <span className="text-bark/50">{date(b.travelDate)}</span>
+                        <span>{taka(b.totalPrice)}</span>
+                        <Pill tone={toneFor(b.paymentStatus)}>{b.paymentStatus}</Pill>
+                      </Line>
+                    ))}
+                  </div>
+                )}
+              </Section>
+            )}
+
+            {data.payments.length > 0 && (
+              <Section title="Payments">
+                <div className="rounded-xl border border-mist/60 overflow-hidden">
+                  {data.payments.map((p) => (
+                    <Line key={p._id}>
+                      <span className="font-mono text-xs text-bark/60 truncate">{p.transactionId}</span>
+                      <span className="text-bark/50">{p.method || '—'} · {date(p.createdAt)}</span>
+                      <span className="font-semibold">{taka(p.amount)}</span>
+                      <Pill tone={toneFor(p.status)}>{p.status}</Pill>
+                    </Line>
+                  ))}
+                </div>
+              </Section>
+            )}
+
+            {data.supportRequests.length > 0 && (
+              <Section title="Support requests">
+                <div className="rounded-xl border border-mist/60 overflow-hidden">
+                  {data.supportRequests.map((r) => (
+                    <Line key={r._id}><span className="truncate">{r.type}: {r.description}</span><Pill tone={toneFor(r.status.toLowerCase())}>{r.status}</Pill></Line>
+                  ))}
+                </div>
+              </Section>
+            )}
+          </>
+        )}
+      </div>
+    </Modal>
   );
 }
 
@@ -289,8 +422,11 @@ export function LiveBookings() {
 
   const [viewing, setViewing] = useState(null); // booking id shown in the details popup
 
-  const setBookingStatus = async (id, newStatus) => {
-    await api(`/admin/bookings/${id}/status`, { method: 'PATCH', body: { status: newStatus } });
+  const setBookingStatus = async (b, newStatus) => {
+    const refund = newStatus === 'cancelled' && b.paymentStatus === 'paid' ? askRefund() : undefined;
+    try {
+      await api(`/admin/bookings/${b._id}/status`, { method: 'PATCH', body: { status: newStatus, refund } });
+    } catch (e) { alert(e.message); }
     reload();
   };
 
@@ -318,7 +454,7 @@ export function LiveBookings() {
                   <td>{taka(b.totalPrice)}</td>
                   <td><Pill tone={toneFor(b.paymentStatus)}>{b.paymentStatus}</Pill></td>
                   <td>
-                    <select value={b.status} onChange={(e) => setBookingStatus(b._id, e.target.value)}
+                    <select value={b.status} onChange={(e) => setBookingStatus(b, e.target.value)}
                       className="border border-mist rounded-full px-3 py-1 text-xs bg-cream">
                       {['pending', 'confirmed', 'completed', 'cancelled'].map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
@@ -349,9 +485,12 @@ function BookingDetails({ id, onClose, onChanged }) {
   }, [id]);
 
   const setStatus = async (status) => {
-    await api(`/admin/bookings/${id}/status`, { method: 'PATCH', body: { status } });
-    setData((d) => ({ ...d, booking: { ...d.booking, status } }));
-    onChanged?.();
+    const refund = status === 'cancelled' && data.booking.paymentStatus === 'paid' ? askRefund() : undefined;
+    try {
+      await api(`/admin/bookings/${id}/status`, { method: 'PATCH', body: { status, refund } });
+      setData(await api(`/admin/bookings/${id}`)); // reload: payment may now be refunded
+      onChanged?.();
+    } catch (e) { alert(e.message); }
   };
 
   const b = data?.booking;
@@ -639,6 +778,7 @@ export function AdminSettings({ user, onUserUpdate }) {
   const input = 'w-full border border-mist rounded-lg px-3 py-2.5 text-sm bg-cream';
   return (
     <div className="grid lg:grid-cols-2 gap-6">
+      <PlatformSettings />
       <Box>
         <form onSubmit={saveProfile} className="p-6 space-y-4">
           <h3 className="font-[var(--font-display)] text-lg font-semibold text-forest">Profile</h3>
@@ -676,10 +816,27 @@ export function LiveReports() {
   const [status, setStatus] = useState('open');
   const { rows, loading, error, reload, ...pager } = useList(`/admin/reports?status=${status}`, [status]);
 
-  const update = async (id, newStatus) => {
-    const adminNote = window.prompt('Note (optional)') || '';
+  const update = async (id, newStatus, note) => {
+    const adminNote = note ?? (window.prompt('Note (optional)') || '');
     await api(`/admin/reports/${id}`, { method: 'PATCH', body: { status: newStatus, adminNote } });
     reload();
+  };
+
+  // Act on the reported item, then resolve the report with a note
+  const act = async (r, label, run) => {
+    if (!window.confirm(`${label}?`)) return;
+    try {
+      await run();
+      await update(r._id, 'resolved', `${label} by admin`);
+    } catch (e) { alert(e.message); }
+  };
+  const actions = (r) => {
+    const t = r.target || {};
+    const list = [];
+    if (t.packageId && t.active) list.push(['Hide this package', () => api(`/admin/packages/${t.packageId}/toggle`, { method: 'PATCH' })]);
+    if (t.reviewId) list.push(['Delete this review', () => api(`/admin/reviews/${t.reviewId}`, { method: 'DELETE' })]);
+    if (t.userId && !t.blocked) list.push([`Block ${r.targetType === 'agency' ? 'this agency' : 'this user'}`, () => api(`/admin/users/${t.userId}/block`, { method: 'PATCH' })]);
+    return list;
   };
 
   return (
@@ -696,16 +853,120 @@ export function LiveReports() {
               <span className="capitalize">{r.targetType}</span> reported
               <span className="ml-2"><Pill tone={toneFor(r.status)}>{r.status}</Pill></span>
             </p>
-            <p className="text-sm text-bark/70 mt-1">{r.reason}</p>
+            <div className="mt-2 rounded-xl bg-cream-dark/60 border border-mist/60 px-3 py-2">
+              <p className="text-sm font-semibold text-forest">{r.target?.label || `ID ${r.targetId}`}</p>
+              {r.target?.sub && <p className="text-xs text-bark/50 mt-0.5">{r.target.sub}</p>}
+            </div>
+            <p className="text-sm text-bark/70 mt-2"><span className="text-bark/40">Reason:</span> {r.reason}</p>
             <p className="text-xs text-bark/40 mt-1">
-              by {r.reporter?.name || 'unknown'} · {date(r.createdAt)} · ID {r.targetId}
+              by {r.reporter?.name || 'unknown'} · {date(r.createdAt)}
               {r.adminNote && <> · note: {r.adminNote}</>}
             </p>
           </div>
           {r.status === 'open' && (
-            <div className="space-x-2">
+            <div className="flex flex-wrap gap-2 justify-end">
+              {actions(r).map(([label, run]) => (
+                <button key={label} onClick={() => act(r, label, run)} className="px-4 py-2 rounded-full border border-red-200 text-red-700 text-xs font-semibold">{label}</button>
+              ))}
               <button onClick={() => update(r._id, 'resolved')} className="px-4 py-2 rounded-full bg-forest text-cream text-xs font-semibold">Resolve</button>
               <button onClick={() => update(r._id, 'dismissed')} className="px-4 py-2 rounded-full border border-mist text-xs font-semibold">Dismiss</button>
+            </div>
+          )}
+        </div>
+      ))}
+      <Pager {...pager} loading={loading} />
+    </Box>
+  );
+}
+
+// ───────── PLATFORM SETTINGS (commission) ─────────
+function PlatformSettings() {
+  const [percent, setPercent] = useState('');
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    api('/admin/settings').then((s) => setPercent(String(Math.round((s.commissionRate ?? 0.1) * 1000) / 10))).catch((e) => setMsg(`❌ ${e.message}`));
+  }, []);
+  const save = async (e) => {
+    e.preventDefault();
+    setMsg('');
+    try {
+      const s = await api('/admin/settings', { method: 'PUT', body: { commissionRate: Number(percent) / 100 } });
+      setPercent(String(Math.round(s.commissionRate * 1000) / 10));
+      setMsg('✅ Saved — earnings and the Overview now use this rate');
+    } catch (err) { setMsg(`❌ ${err.message}`); }
+  };
+  return (
+    <section className="lg:col-span-2 bg-fog border border-mist/60 rounded-2xl overflow-hidden">
+      <form onSubmit={save} className="p-6 flex flex-wrap items-end gap-4">
+        <div className="flex-1 min-w-[220px]">
+          <h3 className="font-[var(--font-display)] text-lg font-semibold text-forest">Platform commission</h3>
+          <p className="text-sm text-bark/60 mt-1">The share Wander Bangladesh keeps from every paid booking. Agencies receive the rest.</p>
+        </div>
+        <label className="text-xs font-semibold text-bark/60">Commission (%)
+          <div className="mt-1 flex items-center gap-2">
+            <input type="number" min="0" max="50" step="0.5" required value={percent} onChange={(e) => setPercent(e.target.value)} className="w-28 border border-mist rounded-lg px-3 py-2.5 text-sm bg-cream" />
+            <span className="text-sm text-bark/60">%</span>
+          </div>
+        </label>
+        <button className="px-5 py-2.5 rounded-full bg-forest text-cream text-sm font-semibold">Save</button>
+        {msg && <p className="w-full text-sm">{msg}</p>}
+      </form>
+    </section>
+  );
+}
+
+// ───────── SUPPORT INBOX ─────────
+export function LiveSupport({ onChange }) {
+  const [status, setStatus] = useState('Open');
+  const { rows, loading, error, reload, ...pager } = useList(`/admin/support?status=${encodeURIComponent(status)}`, [status]);
+  const [openId, setOpenId] = useState(null);
+  const [reply, setReply] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const open = (r) => { setOpenId(openId === r._id ? null : r._id); setReply(r.reply || ''); };
+  const save = async (r, newStatus) => {
+    setBusy(true);
+    try {
+      await api(`/admin/support/${r._id}`, { method: 'PATCH', body: { reply, status: newStatus } });
+      setOpenId(null);
+      reload();
+      onChange?.();
+    } catch (e) { alert(e.message); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <Box>
+      <div className="px-6 py-4 border-b border-mist/50">
+        <Chips value={status} onChange={setStatus} options={[
+          { label: 'Open', value: 'Open' }, { label: 'In progress', value: 'In progress' },
+          { label: 'Resolved', value: 'Resolved' }, { label: 'Closed', value: 'Closed' }, { label: 'All', value: '' },
+        ]} />
+      </div>
+      {loading ? <Msg>Loading…</Msg> : error ? <Msg>{error}</Msg> : rows.length === 0 ? <Msg>No {status ? status.toLowerCase() : ''} support requests</Msg> : rows.map((r) => (
+        <div key={r._id} className="border-b border-mist/40 last:border-0">
+          <button onClick={() => open(r)} className="w-full text-left px-6 py-4 flex flex-wrap gap-3 items-start justify-between hover:bg-cream-dark/40">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-forest">
+                {r.type}{r.reference && <span className="text-bark/40 font-normal"> · {r.reference}</span>}
+                {r.priority === 'Urgent' && <span className="ml-2"><Pill tone="bad">Urgent</Pill></span>}
+              </p>
+              <p className="text-sm text-bark/70 mt-1 line-clamp-2">{r.description}</p>
+              <p className="text-xs text-bark/40 mt-1">{r.user?.name || 'Unknown'} · {r.user?.email} · {date(r.createdAt)}{r.reply && ' · replied'}</p>
+            </div>
+            <Pill tone={toneFor(String(r.status).toLowerCase())}>{r.status}</Pill>
+          </button>
+          {openId === r._id && (
+            <div className="px-6 pb-5 space-y-3">
+              <p className="text-sm text-bark/80 whitespace-pre-line bg-cream-dark/50 rounded-xl px-4 py-3">{r.description}</p>
+              {r.user?.phone && <p className="text-xs text-bark/50">📞 {r.user.phone}</p>}
+              <textarea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Write your reply to the traveller… (they get it as a notification)"
+                className="w-full border border-mist rounded-lg px-3 py-2 text-sm bg-cream" />
+              <div className="flex flex-wrap gap-2">
+                <button disabled={busy || !reply.trim()} onClick={() => save(r)} className="px-4 py-2 rounded-full bg-forest text-cream text-xs font-semibold disabled:opacity-50">Send reply</button>
+                <button disabled={busy} onClick={() => save(r, 'Resolved')} className="px-4 py-2 rounded-full bg-earth text-cream text-xs font-semibold disabled:opacity-50">{reply.trim() ? 'Reply & resolve' : 'Mark resolved'}</button>
+                <button disabled={busy} onClick={() => save(r, 'Closed')} className="px-4 py-2 rounded-full border border-mist text-xs font-semibold disabled:opacity-50">Close</button>
+              </div>
             </div>
           )}
         </div>

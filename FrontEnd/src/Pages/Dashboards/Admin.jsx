@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { api } from "../../config/api";
-import { LiveUsers, LiveApprovals, LiveBookings, LivePayments, LiveContent, LiveReports, AdminSettings } from "./AdminLive";
+import { LiveUsers, LiveApprovals, LiveBookings, LivePayments, LiveContent, LiveReports, LiveSupport, AdminSettings } from "./AdminLive";
 const adminContent = {
   label: "Admin",
   eyebrow: "Operations command center",
@@ -20,176 +20,16 @@ const adminContent = {
     { label: "Payouts", icon: "৳" },
     { label: "Content", icon: "▤" },
     { label: "Reports", icon: "▥" },
+    { label: "Support", icon: "✉" },
     { label: "Settings", icon: "⚙" },
   ],
+  // shown for a moment while the real numbers load
   metrics: [
-    {
-      label: "Gross booking value",
-      value: "৳128M",
-      note: "Across all divisions",
-      trend: "+18.2%",
-    },
-    {
-      label: "Active travelers",
-      value: "12,480",
-      note: "1,204 new this month",
-      trend: "+10.6%",
-    },
-    {
-      label: "Verified agencies",
-      value: "86",
-      note: "7 awaiting review",
-      trend: "+4.9%",
-    },
+    { label: "Total revenue", value: "—", note: "Loading…", trend: "…" },
+    { label: "Travelers", value: "—", note: "Loading…", trend: "…" },
+    { label: "Agencies", value: "—", note: "Loading…", trend: "…" },
   ],
 };
-
-const activities = [
-  {
-    title: "Delta Adventures requested verification",
-    meta: "Agency application · 12m ago",
-    status: "Review",
-  },
-  {
-    title: "High demand detected in Cox's Bazar",
-    meta: "Bookings up 34% week over week",
-    status: "Insight",
-  },
-  {
-    title: "Content update submitted",
-    meta: "Khulna Division travel advisory",
-    status: "Approve",
-  },
-];
-
-const workspaceRows = {
-  Agencies: [
-    {
-      primary: "Bengal Trails Bangladesh",
-      secondary: "Dhaka Division · ID AG-0086",
-      detail: "184 bookings · 4.9 rating",
-      status: "Verified",
-    },
-    {
-      primary: "Delta Adventures",
-      secondary: "Sylhet Division · ID AG-0094",
-      detail: "Credentials submitted 12 min ago",
-      status: "Review",
-    },
-    {
-      primary: "Sundarban Wild Escapes",
-      secondary: "Chattogram Division · ID AG-0072",
-      detail: "96 bookings · 4.8 rating",
-      status: "Verified",
-    },
-    {
-      primary: "Bengal Heritage Tours",
-      secondary: "Barishal Division · ID AG-0091",
-      detail: "Insurance document expires soon",
-      status: "Attention",
-    },
-  ],
-  Travelers: [
-    {
-      primary: "Ayesha Rahman",
-      secondary: "Dhaka, Bangladesh · TR-12480",
-      detail: "4 journeys · Joined March 2024",
-      status: "Active",
-    },
-    {
-      primary: "Camille Niyonzima",
-      secondary: "Paris, France · TR-12479",
-      detail: "3 journeys · Joined April 2024",
-      status: "Active",
-    },
-    {
-      primary: "Liam Anderson",
-      secondary: "London, UK · TR-12478",
-      detail: "1 upcoming journey",
-      status: "New",
-    },
-  ],
-  Approvals: [
-    {
-      primary: "Delta Adventures verification",
-      secondary: "Agency credentials",
-      detail: "Business license, insurance and owner ID",
-      status: "High priority",
-    },
-    {
-      primary: "Khulna Division advisory",
-      secondary: "Content update",
-      detail: "Submitted by Bangladesh Tourism Board",
-      status: "Review",
-    },
-    {
-      primary: "Kaptai Lake Kayak Weekend",
-      secondary: "New experience",
-      detail: "Submitted by Sundarban Wild Escapes",
-      status: "Review",
-    },
-  ],
-  Payouts: [
-    {
-      primary: "Sundarban Wild Escapes",
-      secondary: "Transfer request · PAY-1042",
-      detail: "Scheduled transfer",
-      status: "Pending",
-    },
-    {
-      primary: "Bengal Trails Bangladesh",
-      secondary: "Transfer request · PAY-1041",
-      detail: "Bank verification complete",
-      status: "Verified",
-    },
-  ],
-  Content: [
-    {
-      primary: "Division guides",
-      secondary: "5 published · Updated today",
-      detail: "Travel guide management",
-      status: "Current",
-    },
-    {
-      primary: "Travel advisories",
-      secondary: "8 active · 1 awaiting review",
-      detail: "Advisory management",
-      status: "Review",
-    },
-    {
-      primary: "Featured stories",
-      secondary: "24 published · 3 drafts",
-      detail: "Editorial content",
-      status: "Healthy",
-    },
-    {
-      primary: "Facility directory",
-      secondary: "1,248 locations · 92% verified",
-      detail: "Facility information",
-      status: "Update",
-    },
-  ],
-};
-
-function StatusPill({ status }) {
-  const positive = [
-    "Verified",
-    "Active",
-    "Current",
-    "Healthy",
-  ].includes(status);
-
-  return (
-    <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${positive
-          ? "bg-forest/10 text-forest"
-          : "bg-earth/10 text-earth-dark"
-        }`}
-    >
-      {status}
-    </span>
-  );
-}
 
 function AdminIcon({ children }) {
   return (
@@ -224,7 +64,7 @@ function Overview({ onNavigate }) {
     stats && { title: `${stats.pendingBookings} bookings pending`, meta: `${stats.bookings} bookings in total`, status: "Bookings", go: "Bookings" },
     stats && { title: `${stats.openReports} open reports`, meta: "User reports", status: "Reports", go: "Reports" },
   ].filter(Boolean);
-  const activityList = recent.length ? recent : activities.map((a) => ({ ...a, go: "Approvals" }));
+  const activityList = recent;
 
   return (
     <>
@@ -360,119 +200,6 @@ function Overview({ onNavigate }) {
   );
 }
 
-function WorkspacePage({ page, onOpenDetail }) {
-  const rows = workspaceRows[page] || [];
-  const [filter, setFilter] = useState("All");
-
-  if (page === "Reports") {
-    return (
-      <div className="space-y-6">
-        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {[
-            ["Conversion rate", "6.8%", "+0.9%"],
-            ["Avg. booking", "৳684K", "+12.4%"],
-            ["Cancellation rate", "3.1%", "-0.6%"],
-            ["Partner response", "42 min", "-8 min"],
-          ].map(([label, value, trend]) => (
-            <div
-              key={label}
-              className="bg-fog border border-mist/60 rounded-2xl p-5"
-            >
-              <p className="text-xs text-bark/45">{label}</p>
-              <p className="font-[var(--font-display)] text-2xl font-semibold text-forest mt-2">
-                {value}
-              </p>
-              <p className="text-xs text-forest-light font-semibold mt-2">
-                {trend} this month
-              </p>
-            </div>
-          ))}
-        </div>
-
-        <section className="bg-fog border border-mist/60 rounded-2xl p-6">
-          <h2 className="font-[var(--font-display)] text-xl font-semibold text-forest mb-6">
-            Marketplace performance
-          </h2>
-          <div className="h-64 flex items-end gap-3 border-b border-mist/60">
-            {[42, 58, 51, 76, 68, 96, 82, 118, 102, 142, 126, 158].map(
-              (height, index) => (
-                <div key={index} className="flex-1 h-full flex items-end">
-                  <div
-                    className="w-full bg-forest/20 hover:bg-earth rounded-t-lg"
-                    style={{ height }}
-                  />
-                </div>
-              )
-            )}
-          </div>
-          <div className="flex justify-between text-xs text-bark/40 mt-3">
-            <span>Jan</span>
-            <span>Mar</span>
-            <span>Jun</span>
-            <span>Sep</span>
-            <span>Dec</span>
-          </div>
-        </section>
-      </div>
-    );
-  }
-
-  return (
-    <section className="bg-fog border border-mist/60 rounded-2xl overflow-hidden">
-      <div className="p-5 border-b border-mist/50 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex gap-2">
-          {["All", "Active", "Needs attention"].map((item) => (
-            <button
-              key={item}
-              onClick={() => setFilter(item)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold ${filter === item
-                  ? "bg-forest text-cream"
-                  : "bg-cream-dark text-bark/50"
-                }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-        <button
-          onClick={() => onOpenDetail("global-search")}
-          className="flex items-center gap-2 px-4 py-2 rounded-full border border-mist/70 text-sm text-bark/60"
-        >
-          Search
-        </button>
-      </div>
-
-      <div className="overflow-x-auto">
-        <div className="min-w-[720px]">
-          {rows.map((row) => (
-            <button
-              key={row.primary}
-              onClick={() => onOpenDetail(row.primary)}
-              className="w-full text-left grid grid-cols-12 gap-4 items-center px-6 py-5 border-b border-mist/40 last:border-0 hover:bg-cream-dark/40"
-            >
-              <span className="col-span-5">
-                <span className="block font-semibold text-forest">
-                  {row.primary}
-                </span>
-                <span className="block text-xs text-bark/45 mt-1">
-                  {row.secondary}
-                </span>
-              </span>
-              <span className="col-span-4 text-sm text-bark/55">
-                {row.detail}
-              </span>
-              <span className="col-span-2">
-                <StatusPill status={row.status} />
-              </span>
-              <span className="col-span-1 text-earth flex justify-end">→</span>
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function AdminDashboard({ user: initialUser, onExit = () => { }, onLogout = onExit }) {
   const [user, setUser] = useState(initialUser);
   const displayName = user?.name || "Platform Admin";
@@ -486,16 +213,21 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
     window.history.replaceState(null, '', `#/dashboard/${encodeURIComponent(activeNav)}`);
   }, [activeNav]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [selectedDetail, setSelectedDetail] = useState("");
+  const [alerts, setAlerts] = useState({ pendingAgencies: 0, openReports: 0, openSupport: 0 });
+  const loadAlerts = () =>
+    api("/admin/stats").then((s) => setAlerts({ pendingAgencies: s.pendingAgencies || 0, openReports: s.openReports || 0, openSupport: s.openSupport || 0 })).catch(() => {});
 
   const [pendingCount, setPendingCount] = useState(0);
   const loadPending = () =>
     api("/admin/agencies?status=pending&limit=1").then((d) => setPendingCount(d.total)).catch(() => { });
   useEffect(() => { loadPending(); }, []);
+  // refresh the bell when switching tabs and every minute
+  useEffect(() => { loadAlerts(); const t = setInterval(loadAlerts, 60000); return () => clearInterval(t); }, [activeNav]); // eslint-disable-line react-hooks/exhaustive-deps
+  const alertTotal = alerts.pendingAgencies + alerts.openReports + alerts.openSupport;
+  const alertTarget = alerts.pendingAgencies ? "Approvals" : alerts.openSupport ? "Support" : alerts.openReports ? "Reports" : "Overview";
 
   const navigate = (page) => {
     setActiveNav(page);
-    setSelectedDetail("");
     setSidebarOpen(false);
   };
 
@@ -543,6 +275,12 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
             >
               <span className="w-6 text-center text-lg">{item.icon}</span>
               {item.label}
+              {item.label === "Support" && alerts.openSupport > 0 && (
+                <span className="ml-auto bg-earth text-cream text-xs rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">{alerts.openSupport}</span>
+              )}
+              {item.label === "Reports" && alerts.openReports > 0 && (
+                <span className="ml-auto bg-earth text-cream text-xs rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">{alerts.openReports}</span>
+              )}
               {item.label === "Approvals" && pendingCount > 0 && (
                 <span className="ml-auto bg-earth text-cream text-xs rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">
                   {pendingCount}
@@ -590,12 +328,17 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
 
           <div className="ml-auto flex items-center gap-3">
             <button
-              onClick={() => navigate("Approvals")}
+              onClick={() => navigate(alertTarget)}
               className="relative w-10 h-10 rounded-full border border-mist/70 flex items-center justify-center text-forest"
-              aria-label="Notifications"
+              aria-label={`${alertTotal} items need attention`}
+              title={`${alerts.pendingAgencies} agencies to approve · ${alerts.openSupport} support requests · ${alerts.openReports} reports`}
             >
-              ♧
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-earth border-2 border-cream" />
+              🔔
+              {alertTotal > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-earth text-cream text-[11px] font-semibold flex items-center justify-center border-2 border-cream">
+                  {alertTotal > 99 ? "99+" : alertTotal}
+                </span>
+              )}
             </button>
           </div>
         </header>
@@ -607,7 +350,7 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
                 {adminContent.eyebrow}
               </p>
               <h1 className="font-[var(--font-display)] text-forest text-3xl md:text-5xl font-light">
-                {selectedDetail || (activeNav === "Overview" ? adminContent.title : activeNav)}
+                {activeNav === "Overview" ? adminContent.title : activeNav}
               </h1>
               <p className="text-bark/60 mt-2">
                 {activeNav === "Overview"
@@ -621,38 +364,7 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
             </div>
           </div>
 
-          {selectedDetail ? (
-            <section className="bg-fog border border-mist/60 rounded-2xl p-6">
-              <button
-                onClick={() => setSelectedDetail("")}
-                className="text-earth text-sm font-semibold mb-5"
-              >
-                ← Back to {activeNav}
-              </button>
-              <h2 className="font-[var(--font-display)] text-2xl font-semibold text-forest">
-                {selectedDetail}
-              </h2>
-              <p className="text-bark/50 mt-2">
-                Review the selected item and manage it through the admin workspace.
-              </p>
-              {activeNav === "Approvals" && (
-                <div className="flex gap-3 mt-6">
-                  <button
-                    onClick={() => setSelectedDetail("Approval completed")}
-                    className="px-5 py-3 rounded-full bg-forest text-cream text-sm font-semibold"
-                  >
-                    Approve
-                  </button>
-                  <button
-                    onClick={() => setSelectedDetail("Changes requested")}
-                    className="px-5 py-3 rounded-full bg-earth text-cream text-sm font-semibold"
-                  >
-                    Request changes
-                  </button>
-                </div>
-              )}
-            </section>
-          ) : activeNav === "Overview" ? (
+          {activeNav === "Overview" ? (
             <Overview onNavigate={navigate} />
           ) : activeNav === "Agencies" ? (
             <LiveUsers role="agency" />
@@ -670,13 +382,12 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
             <LiveContent />
           ) : activeNav === "Reports" ? (
             <LiveReports />
+          ) : activeNav === "Support" ? (
+            <LiveSupport onChange={loadAlerts} />
           ) : activeNav === "Settings" ? (
             <AdminSettings user={user} onUserUpdate={setUser} />
           ) : (
-            <WorkspacePage
-              page={activeNav}
-              onOpenDetail={setSelectedDetail}
-            />
+            <Overview onNavigate={navigate} />
           )}
         </div>
       </main>

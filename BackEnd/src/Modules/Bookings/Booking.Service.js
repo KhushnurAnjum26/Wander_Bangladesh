@@ -1,6 +1,7 @@
 import Booking from '../../Models/Booking.js';
 import Package from '../../Models/Package.js';
 import { ApiError } from '../../Utils/ApiResponse.js';
+import { notify } from '../Notifications/Notification.Service.js';
 
 export const createBooking = async ({ packageId, travelDate, people = 1 }, user) => {
   const pkg = await Package.findById(packageId);
@@ -33,7 +34,12 @@ export const updateStatus = async (id, status, user) => {
   if (!booking) throw new ApiError(404, 'Booking not found');
   if (user.role !== 'admin' && !booking.agency.equals(user._id)) throw new ApiError(403, 'Not your booking');
   booking.status = status;
-  return booking.save();
+  await booking.save();
+  // let the traveller know (uses the teammate's notification system)
+  const msg = { confirmed: ['Booking confirmed ✅', 'is confirmed by the agency.'], cancelled: ['Booking cancelled', 'was cancelled by the agency.'], completed: ['Trip completed', 'is marked as completed.'] }[status];
+  notify(booking.user, { title: msg[0], body: `Your booking ${booking.reference || ''} ${msg[1]}`.replace('  ', ' '), kind: status === 'cancelled' ? 'warning' : 'success', link: 'my-bookings' })
+    .catch((e) => console.warn('notify failed:', e.message));
+  return booking;
 };
 
 export const cancelMine = async (id, user) => {

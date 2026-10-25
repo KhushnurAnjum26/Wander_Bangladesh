@@ -9,7 +9,11 @@ const supportRequestSchema = new Schema(
     reference: { type: String, default: "" },
     priority: { type: String, enum: ["Standard", "Urgent"], default: "Standard" },
     description: { type: String, required: true },
-    status: { type: String, default: "Open" }
+    status: { type: String, default: "Open" }, // Open | In progress | Resolved | Closed
+    // Admin reply (added for the admin support inbox)
+    reply: { type: String, default: "" },
+    repliedAt: { type: Date },
+    repliedBy: { type: Schema.Types.ObjectId, ref: "User" }
   },
   { timestamps: true }
 );

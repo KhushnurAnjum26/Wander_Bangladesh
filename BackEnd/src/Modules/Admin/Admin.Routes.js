@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as C from './Admin.Controller.js';
 import authenticate from '../../Middlewares/Authenticate.js';
 import authorizeRole from '../../Middlewares/AuthorizeRole.js';
+import { uploadImage } from './Admin.Upload.js';
 
 const router = Router();
 router.use(authenticate, authorizeRole('admin')); // every route below = admin only
@@ -31,7 +32,7 @@ router.delete('/packages/:id', C.removePkg);
 
 // Bookings
 router.get('/bookings', C.bookings);              // ?status=pending&paymentStatus=paid
-router.patch('/bookings/:id/status', C.bookingStatus); // body: { status }
+router.patch('/bookings/:id/status', C.bookingStatus); // body: { status, refund?: 'gateway'|'manual' }
 router.get('/bookings/:id', C.bookingDetails);          // booking + traveller + package + agency + payments
 
 // Payments
@@ -49,5 +50,16 @@ router.patch('/reports/:id', C.resolve);          // body: { status, adminNote }
 // Reviews
 router.get('/reviews', C.reviews);                // ?maxRating=2
 router.delete('/reviews/:id', C.removeReview);
+
+// Support inbox
+router.get('/support', C.support);                // ?status=Open
+router.patch('/support/:id', C.supportReply);     // body: { reply, status }
+
+// Platform settings
+router.get('/settings', C.settings);
+router.put('/settings', C.saveSettings);          // body: { commissionRate: 0.1 }
+
+// Image upload (form-data, field "image") -> { url }
+router.post('/upload', uploadImage);
 
 export default router;

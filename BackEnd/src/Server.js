@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import { UPLOAD_DIR } from './Config/Cloudinary.js';
 
 import connectDB from './Config/Database.js';
 import errorHandler from './Middlewares/ErrorHandler.js';
@@ -47,6 +48,9 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/traveller', travellerRoutes);
 app.use('/api/saved-places', savedPlaceRoutes);
+
+// Images uploaded from the admin dashboard (when Cloudinary isn't configured)
+app.use('/api/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
 
 app.use((req, res) => res.status(404).json({ success: false, message: `Route not found: ${req.originalUrl}` }));
 app.use(errorHandler);
