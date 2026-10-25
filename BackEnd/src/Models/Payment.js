@@ -43,3 +43,4 @@ paymentSchema.pre('validate', function () {
 paymentSchema.index({ traveller: 1, createdAt: -1 });
 
 export default mongoose.model('Payment', paymentSchema);
+export const Payment = mongoose.models.Payment;

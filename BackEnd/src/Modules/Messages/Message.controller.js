@@ -1,5 +1,5 @@
 import { sendResponse } from "../../Utils/ApiResponse.js";
-import * as service from "./Messages.Service.js";
+import * as service from "./Message.Service.js";
 
 export const list = async (req, res) => sendResponse(res, 200, await service.listConversations(req.user._id));
 export const compose = async (req, res) => sendResponse(res, 201, await service.compose(req.user._id, req.body), "Message sent");

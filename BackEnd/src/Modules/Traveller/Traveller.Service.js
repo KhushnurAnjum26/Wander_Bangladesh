@@ -7,7 +7,7 @@ import { SavedPlace } from "../../Models/SavedPlace.js";
 import { places } from "../../Utils/Catalog.js";
 import { escapeRegex, todayStr } from "../../Utils/Helpers.js";
 import { OPTIONS } from "../../Validators/Traveller.Validator.js";
-import { serializeBooking, syncCompleted } from "../Bookings/Bookings.Service.js";
+import { serializeBooking, syncCompleted } from "../Bookings/Booking.Service.js";
 
 /* ---------------- Overview ---------------- */
 export async function overview(userId) {

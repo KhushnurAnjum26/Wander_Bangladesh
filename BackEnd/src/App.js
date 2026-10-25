@@ -6,12 +6,12 @@ import { env } from "./Config/env.js";
 import { notFound, errorHandler } from "./Middlewares/ErrorHandler.js";
 
 import authRoutes from "./Modules/Auth/Auth.Routes.js";
-import divisionRoutes from "./Modules/Divisions/Divisions.Routes.js";
-import bookingRoutes from "./Modules/Bookings/Bookings.Routes.js";
-import paymentRoutes from "./Modules/Payments/Payments.Routes.js";
-import savedPlaceRoutes from "./Modules/SavedPlaces/SavedPlaces.Routes.js";
-import messageRoutes from "./Modules/Messages/Messages.Routes.js";
-import notificationRoutes from "./Modules/Notifications/Notifications.Routes.js";
+import divisionRoutes from "./Modules/Divisions/Division.Routes.js";
+import bookingRoutes from "./Modules/Bookings/Booking.Routes.js";
+import paymentRoutes from "./Modules/Payments/Payment.Routes.js";
+import savedPlaceRoutes from "./Modules/SavedPlaces/SavedPlace.Routes.js";
+import messageRoutes from "./Modules/Messages/Message.Routes.js";
+import notificationRoutes from "./Modules/Notifications/Notification.Routes.js";
 import supportRoutes from "./Modules/Support/Support.Routes.js";
 import travellerRoutes from "./Modules/Traveller/Traveller.Routes.js";
 

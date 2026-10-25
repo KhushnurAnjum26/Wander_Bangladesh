@@ -1,5 +1,5 @@
 import { sendResponse } from "../../Utils/ApiResponse.js";
-import * as service from "./SavedPlaces.Service.js";
+import * as service from "./SavedPlace.Service.js";
 
 export const list = async (req, res) => sendResponse(res, 200, await service.list(req.user._id));
 export const available = async (req, res) => sendResponse(res, 200, await service.available(req.user._id));

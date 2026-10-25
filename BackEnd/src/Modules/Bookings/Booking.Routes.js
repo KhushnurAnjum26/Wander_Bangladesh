@@ -4,7 +4,7 @@ import { authorizeRole } from "../../Middlewares/AuthorizeRole.js";
 import { validate } from "../../Middlewares/ValidateRequest.js";
 import { asyncHandler } from "../../Utils/AsyncHandler.js";
 import { createBookingSchema, updateBookingSchema, confirmBookingSchema } from "../../Validators/Booking.Validator.js";
-import * as c from "./Bookings.Controller.js";
+import * as c from "./Booking.Controller.js";
 
 // Traveller's own bookings. Agency/admin booking endpoints should be added under their own paths
 // (e.g. /api/bookings/agency) with authorizeRole("agency") - this router is traveller-only.

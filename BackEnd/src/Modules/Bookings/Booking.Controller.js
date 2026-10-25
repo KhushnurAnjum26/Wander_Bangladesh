@@ -1,5 +1,5 @@
 import { sendResponse } from "../../Utils/ApiResponse.js";
-import * as service from "./Bookings.Service.js";
+import * as service from "./Booking.Service.js";
 
 export const list = async (req, res) => sendResponse(res, 200, await service.list(req.user._id, req.query.status));
 export const create = async (req, res) => sendResponse(res, 201, await service.create(req.user, req.body), "Journey created");

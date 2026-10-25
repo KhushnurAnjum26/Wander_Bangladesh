@@ -1,13 +1,13 @@
-// GenerateToken.js
 import jwt from 'jsonwebtoken';
 
-import { env } from "../Config/env.js";
+// Accepts either a user id (our Auth code) or a whole user object (teammate's code)
+export const generateToken = (userOrId) => {
+  const id = userOrId?._id ?? userOrId?.id ?? userOrId;
+  const payload = { id: String(id) };
+  if (userOrId?.role) payload.role = userOrId.role;
+  return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+};
 
-const generateToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
-export default generateToken;
+export const verifyToken = (token) => jwt.verify(token, process.env.JWT_SECRET);
 
-
-export const generateToken = (user) =>
-  jwt.sign({ sub: String(user._id), role: user.role }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
-
-export const verifyToken = (token) => jwt.verify(token, env.jwtSecret);
+export default generateToken; // our modules: import generateToken from '...'
