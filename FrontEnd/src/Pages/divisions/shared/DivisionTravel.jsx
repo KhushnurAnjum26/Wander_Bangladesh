@@ -1,5 +1,6 @@
 import Reveal from '../../../components/DivisionShared/Reveal';
 import SectionTitle from '../../../components/DivisionShared/SectionTitle';
+import RestaurantFinder from '../../../components/RestaurantFinder';
 
 // Part 3 of a division page: Routes & Costs and Restaurants.
 // Everything for the Division details part lives in this file. Content comes from the database (passed in as the division prop).
@@ -35,6 +36,7 @@ export default function DivisionTravel({ division }) {
               <RestaurantCard restaurant={r}/>
             </Reveal>))}
           </div>
+          <RestaurantFinder division={division}/>
         </section>
 
       </div>
@@ -101,5 +103,8 @@ function RestaurantCard({ restaurant }) {
       <p className="text-sm text-[#6a5a48] flex items-center gap-1.5">
         {restaurant.location}
       </p>
+      {restaurant.tags?.length > 0 && (<div className="flex flex-wrap gap-1.5 mt-3">
+        {restaurant.tags.map((t) => <span key={t} className="px-2 py-0.5 rounded-full bg-[#f5ede0] border border-[#d4c8b8] text-xs text-[#4a3a28]">{t}</span>)}
+      </div>)}
     </div>);
 }

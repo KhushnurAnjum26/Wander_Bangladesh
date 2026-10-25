@@ -23,6 +23,7 @@ import supportRoutes from './Modules/Support/Support.Routes.js';
 import travellerRoutes from './Modules/Traveller/Traveller.Routes.js';
 import savedPlaceRoutes from './Modules/SavedPlaces/SavedPlace.Routes.js';
 import packageBookingRoutes from './Modules/Bookings/PackageBooking.Routes.js';
+import recommendationRoutes from './Modules/Recommendations/Recommendation.Routes.js';
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.use('/api/bookings', bookingRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/package-bookings', packageBookingRoutes);
+app.use('/api/recommendations', recommendationRoutes); // AI dining assistant
 // app.use('/api/reviews', reviewRoutes);
 
 app.use('/api/messages', messageRoutes);

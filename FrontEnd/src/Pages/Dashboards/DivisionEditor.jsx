@@ -50,6 +50,7 @@ const SECTIONS = [
       { name: 'rating', label: 'Rating (0–5)', type: 'number', step: 0.1, min: 0, max: 5 },
       { name: 'speciality', label: 'Speciality' },
       { name: 'location', label: 'Location' },
+      { name: 'tags', label: 'Tags (comma separated) — used by the AI dining assistant', type: 'tags', placeholder: 'halal, seafood, family-friendly, street-food' },
     ],
   },
   {

@@ -47,6 +47,7 @@ const restaurantSchema = new Schema({
   rating: { type: Number, min: 0, max: 5, default: 0 },
   speciality: str(),
   location: str(),
+  tags: [String], // e.g. halal, vegetarian-friendly, seafood, street-food, family-friendly (used by the AI dining assistant)
 });
 
 const activitySchema = new Schema({
