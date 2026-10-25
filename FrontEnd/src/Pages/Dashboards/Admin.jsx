@@ -14,6 +14,7 @@ const adminContent = {
     { label: "Overview", icon: "⌂" },
     { label: "Agencies", icon: "▣" },
     { label: "Travelers", icon: "♙" },
+    { label: "Admins", icon: "★" },
     { label: "Approvals", icon: "✓" },
     { label: "Bookings", icon: "▦" },
     { label: "Payouts", icon: "৳" },
@@ -657,6 +658,8 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
             <LiveUsers role="agency" />
           ) : activeNav === "Travelers" ? (
             <LiveUsers role="traveller" />
+          ) : activeNav === "Admins" ? (
+            <LiveUsers role="admin" currentUserId={user?.id} />
           ) : activeNav === "Approvals" ? (
             <LiveApprovals onChange={loadPending} />
           ) : activeNav === "Bookings" ? (

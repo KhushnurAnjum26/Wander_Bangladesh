@@ -76,8 +76,35 @@ export const getUserById = async (id) => {
 export const updateUserRole = async (id, role, adminId) => {
   if (!['traveller', 'agency', 'admin'].includes(role)) throw new ApiError(400, 'Invalid role');
   if (id === String(adminId)) throw new ApiError(400, 'You cannot change your own role');
-  const user = await User.findByIdAndUpdate(id, { role }, { new: true });
+  const user = await User.findById(id);
   if (!user) throw new ApiError(404, 'User not found');
+  if (user.role === 'admin' && role !== 'admin' && (await User.countDocuments({ role: 'admin' })) <= 1) {
+    throw new ApiError(400, 'You cannot remove the last admin');
+  }
+  user.role = role;
+  if (role === 'agency') {
+    // an admin made this agency, so it starts approved; create its profile if it has none
+    user.isApproved = true;
+    await Agency.updateOne(
+      { user: user._id },
+      { $setOnInsert: { user: user._id, companyName: user.name, status: 'approved' } },
+      { upsert: true }
+    );
+  } else {
+    user.isApproved = true;
+  }
+  await user.save();
+  return user;
+};
+
+// Admin creates an account directly (the only way to create a new admin)
+export const createUser = async ({ name, email, password, role = 'admin' }) => {
+  if (!name?.trim() || !email?.trim() || !password) throw new ApiError(400, 'Name, email and password are required');
+  if (password.length < 6) throw new ApiError(400, 'Password must be at least 6 characters');
+  if (!['traveller', 'agency', 'admin'].includes(role)) throw new ApiError(400, 'Invalid role');
+  if (await User.findOne({ email: email.toLowerCase() })) throw new ApiError(409, 'Email already registered');
+  const user = await User.create({ name: name.trim(), email, password, role, isApproved: true });
+  if (role === 'agency') await Agency.create({ user: user._id, companyName: user.name, status: 'approved' });
   return user;
 };
 

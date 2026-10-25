@@ -11,6 +11,7 @@ router.get('/stats', C.stats);
 
 // Users
 router.get('/users', C.users);                    // ?role=agency&search=rahim&page=1&limit=10&blocked=true
+router.post('/users', C.createUser);                // body: { name, email, password, role } — creates admins too
 router.get('/users/:id', C.user);
 router.patch('/users/:id/role', C.changeRole);    // body: { role }
 router.patch('/users/:id/block', C.block);

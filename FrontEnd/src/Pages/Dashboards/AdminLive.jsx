@@ -77,47 +77,109 @@ function useList(path, deps) {
   return { rows, loading, error, reload: load };
 }
 
-// ───────── USERS (travellers / agencies) ─────────
-export function LiveUsers({ role }) {
+// ───────── USERS (travellers / agencies / admins) ─────────
+const ROLE_LABEL = { traveller: 'Traveller', agency: 'Agency', admin: 'Admin' };
+
+function NewAccountForm({ role, onCreated, onCancel }) {
+  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true); setError('');
+    try {
+      await api('/admin/users', { method: 'POST', body: { ...form, role } });
+      onCreated();
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  };
+  const input = 'w-full border border-mist rounded-lg px-3 py-2 text-sm bg-cream';
+  return (
+    <form onSubmit={submit} className="px-6 py-5 bg-cream-dark/60 border-b border-mist/60 grid sm:grid-cols-3 gap-3 items-end">
+      <label className="text-xs font-semibold text-bark/60">Name<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={`${input} mt-1`} /></label>
+      <label className="text-xs font-semibold text-bark/60">Email<input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={`${input} mt-1`} /></label>
+      <label className="text-xs font-semibold text-bark/60">Temporary password<input required minLength={6} type="text" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={`${input} mt-1`} /></label>
+      {error && <p className="sm:col-span-3 text-sm text-red-700">{error}</p>}
+      <div className="sm:col-span-3 flex items-center gap-2">
+        <button disabled={busy} className="px-4 py-2 rounded-full bg-forest text-cream text-xs font-semibold disabled:opacity-50">{busy ? 'Creating…' : `Create ${ROLE_LABEL[role].toLowerCase()} account`}</button>
+        <button type="button" onClick={onCancel} className="px-4 py-2 rounded-full border border-mist text-xs font-semibold">Cancel</button>
+        <span className="text-xs text-bark/50">Share the password with them privately; they can change it in Settings.</span>
+      </div>
+    </form>
+  );
+}
+
+export function LiveUsers({ role, currentUserId }) {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
+  const [creating, setCreating] = useState(false);
   const { rows, loading, error, reload } = useList(
     `/admin/users?role=${role}&search=${encodeURIComponent(query)}&limit=50`, [role, query]
   );
 
   const toggleBlock = async (u) => {
-    await api(`/admin/users/${u._id}/${u.isBlocked ? 'unblock' : 'block'}`, { method: 'PATCH' });
-    reload();
+    try {
+      await api(`/admin/users/${u._id}/${u.isBlocked ? 'unblock' : 'block'}`, { method: 'PATCH' });
+      reload();
+    } catch (e) { alert(e.message); }
   };
   const remove = async (u) => {
     if (!window.confirm(`Delete ${u.name}? This cannot be undone.`)) return;
-    await api(`/admin/users/${u._id}`, { method: 'DELETE' });
-    reload();
+    try {
+      await api(`/admin/users/${u._id}`, { method: 'DELETE' });
+      reload();
+    } catch (e) { alert(e.message); }
   };
+  const changeRole = async (u, newRole) => {
+    if (newRole === u.role) return;
+    const warn = newRole === 'admin'
+      ? `Give ${u.name} full ADMIN access? They will be able to manage everything.`
+      : `Change ${u.name} from ${ROLE_LABEL[u.role]} to ${ROLE_LABEL[newRole]}?`;
+    if (!window.confirm(warn)) return;
+    try {
+      await api(`/admin/users/${u._id}/role`, { method: 'PATCH', body: { role: newRole } });
+      reload(); // the user moves to the other tab
+    } catch (e) { alert(e.message); }
+  };
+
+  const isMe = (u) => currentUserId && String(u._id) === String(currentUserId);
 
   return (
     <Box>
-      <div className="px-6 py-4 flex gap-3 border-b border-mist/50">
+      <div className="px-6 py-4 flex flex-wrap gap-3 border-b border-mist/50">
         <input value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && setQuery(search)}
-          placeholder="Search name or email…" className="flex-1 border border-mist rounded-full px-4 py-2 text-sm bg-cream" />
+          placeholder="Search name or email…" className="flex-1 min-w-[200px] border border-mist rounded-full px-4 py-2 text-sm bg-cream" />
         <button onClick={() => setQuery(search)} className="px-4 py-2 rounded-full bg-forest text-cream text-sm">Search</button>
+        {role === 'admin' && !creating && (
+          <button onClick={() => setCreating(true)} className="px-4 py-2 rounded-full bg-earth text-cream text-sm font-semibold">+ New admin</button>
+        )}
       </div>
-      {loading ? <Msg>Loading…</Msg> : error ? <Msg>{error}</Msg> : rows.length === 0 ? <Msg>No {role}s found</Msg> : (
+      {creating && <NewAccountForm role={role} onCancel={() => setCreating(false)} onCreated={() => { setCreating(false); reload(); }} />}
+      {loading ? <Msg>Loading…</Msg> : error ? <Msg>{error}</Msg> : rows.length === 0 ? <Msg>No {ROLE_LABEL[role].toLowerCase()}s found</Msg> : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[640px]">
-            <thead><tr><Th>Name</Th><Th>Email</Th><Th>Status</Th><Th>Joined</Th><Th right>Actions</Th></tr></thead>
+          <table className="w-full text-sm min-w-[760px]">
+            <thead><tr><Th>Name</Th><Th>Email</Th><Th>Status</Th><Th>Role</Th><Th>Joined</Th><Th right>Actions</Th></tr></thead>
             <tbody>
               {rows.map((u) => (
                 <tr key={u._id} className="border-t border-mist/40">
-                  <td className="pl-6 py-3 font-medium text-forest">{u.name}</td>
+                  <td className="pl-6 py-3 font-medium text-forest">{u.name}{isMe(u) && <span className="ml-2 text-xs text-bark/40">(you)</span>}</td>
                   <td>{u.email}</td>
                   <td>
                     {u.isBlocked ? <Pill tone="bad">Blocked</Pill> : u.isApproved ? <Pill tone="good">Active</Pill> : <Pill tone="warn">Pending</Pill>}
                   </td>
+                  <td>
+                    <select value={u.role} disabled={isMe(u)} onChange={(e) => changeRole(u, e.target.value)}
+                      title={isMe(u) ? 'You cannot change your own role' : 'Change role'}
+                      className="border border-mist rounded-full px-3 py-1 text-xs bg-cream disabled:opacity-50">
+                      {Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </select>
+                  </td>
                   <td>{date(u.createdAt)}</td>
                   <td className="text-right pr-6 space-x-3">
-                    <button onClick={() => toggleBlock(u)} className="text-xs font-semibold text-earth">{u.isBlocked ? 'Unblock' : 'Block'}</button>
-                    <button onClick={() => remove(u)} className="text-xs font-semibold text-red-600">Delete</button>
+                    {!isMe(u) && <>
+                      <button onClick={() => toggleBlock(u)} className="text-xs font-semibold text-earth">{u.isBlocked ? 'Unblock' : 'Block'}</button>
+                      <button onClick={() => remove(u)} className="text-xs font-semibold text-red-600">Delete</button>
+                    </>}
                   </td>
                 </tr>
               ))}
@@ -152,8 +214,11 @@ export function LiveApprovals({ onChange }) {
           <div>
             <p className="font-semibold text-forest">{a.companyName}</p>
             <p className="text-xs text-bark/50">
-              {a.user?.email} · applied {date(a.createdAt)}
+              {a.user?.name && <>{a.user.name} · </>}{a.user?.email} · applied {date(a.createdAt)}
               {a.rejectionReason && <> · reason: {a.rejectionReason}</>}
+            </p>
+            <p className="text-xs text-bark/60 mt-1">
+              {[a.phone && `📞 ${a.phone}`, a.licenseNumber && `Licence ${a.licenseNumber}`, a.division && `📍 ${a.division}`, a.address].filter(Boolean).join(' · ') || 'No company details submitted'}
             </p>
           </div>
           <div className="space-x-2">

@@ -9,6 +9,7 @@ export const stats = wrap(async (req, res) => sendSuccess(res, await S.getStats(
 // Users
 export const users = wrap(async (req, res) => sendSuccess(res, await S.getUsers(req.query)));
 export const user = wrap(async (req, res) => sendSuccess(res, await S.getUserById(req.params.id)));
+export const createUser = wrap(async (req, res) => sendSuccess(res, await S.createUser(req.body), 'Account created', 201));
 export const changeRole = wrap(async (req, res) => sendSuccess(res, await S.updateUserRole(req.params.id, req.body.role, req.user._id), 'Role updated'));
 export const block = wrap(async (req, res) => sendSuccess(res, await S.setBlocked(req.params.id, true, req.user._id), 'User blocked'));
 export const unblock = wrap(async (req, res) => sendSuccess(res, await S.setBlocked(req.params.id, false, req.user._id), 'User unblocked'));
