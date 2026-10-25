@@ -62,19 +62,62 @@ function Chips({ options, value, onChange }) {
 }
 
 // Generic loader hook
+const PAGE_SIZE = 20;
+
+// Loads one page of a list. Goes back to page 1 whenever a filter (deps) changes.
 function useList(path, deps) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState({ total: 0, pages: 1 });
+
+  const depKey = JSON.stringify(deps);
+  const [lastKey, setLastKey] = useState(depKey);
+  if (depKey !== lastKey) { setLastKey(depKey); setPage(1); } // filter changed -> first page
+
+  const url = `${path}${path.includes('?') ? '&' : '?'}page=${page}&limit=${PAGE_SIZE}`;
   const load = () => {
     setLoading(true); setError('');
-    api(path)
-      .then((d) => setRows(Array.isArray(d) ? d : d.items))
+    api(url)
+      .then((d) => {
+        if (Array.isArray(d)) { setRows(d); setMeta({ total: d.length, pages: 1 }); return; }
+        setRows(d.items || []);
+        setMeta({ total: d.total ?? (d.items || []).length, pages: Math.max(1, d.pages || 1) });
+        if (page > (d.pages || 1) && (d.pages || 0) > 0) setPage(d.pages); // e.g. last item on a page was deleted
+      })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   };
-  useEffect(load, deps); // eslint-disable-line react-hooks/exhaustive-deps
-  return { rows, loading, error, reload: load };
+  useEffect(load, [url]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { rows, loading, error, reload: load, page, pages: meta.pages, total: meta.total, setPage };
+}
+
+// "Showing 21–40 of 87   ‹ Prev  1 2 3 … 5  Next ›"
+function Pager({ page, pages, total, setPage, loading }) {
+  if (!total) return null;
+  const from = (page - 1) * PAGE_SIZE + 1;
+  const to = Math.min(page * PAGE_SIZE, total);
+  const nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const btn = 'min-w-8 h-8 px-2.5 rounded-full text-xs font-semibold disabled:opacity-40';
+  return (
+    <div className="px-6 py-3 border-t border-mist/50 flex flex-wrap items-center justify-between gap-3">
+      <p className="text-xs text-bark/50">Showing {from}–{to} of {total}</p>
+      {pages > 1 && (
+        <div className="flex items-center gap-1">
+          <button disabled={page <= 1 || loading} onClick={() => setPage(page - 1)} className={`${btn} border border-mist hover:border-forest`}>‹ Prev</button>
+          {nums.map((n, i) => (
+            <span key={n} className="flex items-center gap-1">
+              {i > 0 && n - nums[i - 1] > 1 && <span className="text-xs text-bark/40 px-1">…</span>}
+              <button disabled={loading} onClick={() => setPage(n)}
+                className={`${btn} ${n === page ? 'bg-forest text-cream' : 'border border-mist hover:border-forest'}`}>{n}</button>
+            </span>
+          ))}
+          <button disabled={page >= pages || loading} onClick={() => setPage(page + 1)} className={`${btn} border border-mist hover:border-forest`}>Next ›</button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ───────── USERS (travellers / agencies / admins) ─────────
@@ -113,8 +156,8 @@ export function LiveUsers({ role, currentUserId }) {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [creating, setCreating] = useState(false);
-  const { rows, loading, error, reload } = useList(
-    `/admin/users?role=${role}&search=${encodeURIComponent(query)}&limit=50`, [role, query]
+  const { rows, loading, error, reload, ...pager } = useList(
+    `/admin/users?role=${role}&search=${encodeURIComponent(query)}`, [role, query]
   );
 
   const toggleBlock = async (u) => {
@@ -187,6 +230,7 @@ export function LiveUsers({ role, currentUserId }) {
           </table>
         </div>
       )}
+      <Pager {...pager} loading={loading} />
     </Box>
   );
 }
@@ -194,7 +238,7 @@ export function LiveUsers({ role, currentUserId }) {
 // ───────── AGENCY APPROVALS ─────────
 export function LiveApprovals({ onChange }) {
   const [status, setStatus] = useState('pending');
-  const { rows, loading, error, reload } = useList(`/admin/agencies?status=${status}&limit=50`, [status]);
+  const { rows, loading, error, reload, ...pager } = useList(`/admin/agencies?status=${status}`, [status]);
 
   const act = async (id, action) => {
     const body = action === 'reject' ? { reason: window.prompt('Reason for rejection?') || '' } : undefined;
@@ -233,6 +277,7 @@ export function LiveApprovals({ onChange }) {
           </div>
         </div>
       ))}
+      <Pager {...pager} loading={loading} />
     </Box>
   );
 }
@@ -240,7 +285,7 @@ export function LiveApprovals({ onChange }) {
 // ───────── BOOKINGS ─────────
 export function LiveBookings() {
   const [status, setStatus] = useState('');
-  const { rows, loading, error, reload } = useList(`/admin/bookings?status=${status}&limit=50`, [status]);
+  const { rows, loading, error, reload, ...pager } = useList(`/admin/bookings?status=${status}`, [status]);
 
   const [viewing, setViewing] = useState(null); // booking id shown in the details popup
 
@@ -287,6 +332,7 @@ export function LiveBookings() {
           </table>
         </div>
       )}
+      <Pager {...pager} loading={loading} />
     </Box>
   );
 }
@@ -377,7 +423,7 @@ function BookingDetails({ id, onClose, onChanged }) {
 // ───────── PAYOUTS / PAYMENTS ─────────
 export function LivePayments() {
   const [status, setStatus] = useState('');
-  const { rows, loading, error, reload } = useList(`/admin/payments?status=${status}&limit=50`, [status]);
+  const { rows, loading, error, reload, ...pager } = useList(`/admin/payments?status=${status}`, [status]);
 
   const refund = async (p) => {
     const note = window.prompt(`Refund ${taka(p.amount)} to ${p.user?.name || 'traveller'}? Enter a reason:`);
@@ -440,6 +486,7 @@ export function LivePayments() {
             </table>
           </div>
         )}
+        <Pager {...pager} loading={loading} />
       </Box>
     </div>
   );
@@ -492,7 +539,7 @@ export function LiveContent() {
 }
 
 function PackagesPanel() {
-  const { rows, loading, error, reload } = useList('/admin/packages?limit=50', []);
+  const { rows, loading, error, reload, ...pager } = useList('/admin/packages', []);
 
   const toggle = async (id) => { await api(`/admin/packages/${id}/toggle`, { method: 'PATCH' }); reload(); };
   const remove = async (p) => {
@@ -525,13 +572,14 @@ function PackagesPanel() {
           </table>
         </div>
       )}
+      <Pager {...pager} loading={loading} />
     </Box>
   );
 }
 
 function ReviewsPanel() {
   const [maxRating, setMaxRating] = useState('');
-  const { rows, loading, error, reload } = useList(`/admin/reviews?limit=50${maxRating ? `&maxRating=${maxRating}` : ''}`, [maxRating]);
+  const { rows, loading, error, reload, ...pager } = useList(`/admin/reviews${maxRating ? `?maxRating=${maxRating}` : ''}`, [maxRating]);
 
   const remove = async (r) => {
     if (!window.confirm('Delete this review? The package rating will be recalculated.')) return;
@@ -558,6 +606,7 @@ function ReviewsPanel() {
           <button onClick={() => remove(r)} className="text-xs font-semibold text-red-600 flex-shrink-0">Delete</button>
         </div>
       ))}
+      <Pager {...pager} loading={loading} />
     </Box>
   );
 }
@@ -625,7 +674,7 @@ export function AdminSettings({ user, onUserUpdate }) {
 // ───────── REPORTS ─────────
 export function LiveReports() {
   const [status, setStatus] = useState('open');
-  const { rows, loading, error, reload } = useList(`/admin/reports?status=${status}&limit=50`, [status]);
+  const { rows, loading, error, reload, ...pager } = useList(`/admin/reports?status=${status}`, [status]);
 
   const update = async (id, newStatus) => {
     const adminNote = window.prompt('Note (optional)') || '';
@@ -661,6 +710,7 @@ export function LiveReports() {
           )}
         </div>
       ))}
+      <Pager {...pager} loading={loading} />
     </Box>
   );
 }
