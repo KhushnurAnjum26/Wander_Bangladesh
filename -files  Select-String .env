@@ -1,5 +1,0 @@
-[33m01c78c5[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mkhushnur-c233518[m[33m)[m Merge branch 'khushnur-c233518' of https://github.com/KhushnurAnjum26/Wander_Bangladesh into khushnur-c233518 # Please enter a commit message to explain why this merge is necessary, # especially if it merges an updated upstream into a topic branch. # # Lines starting with '#' will be ignored, and an empty message aborts # the commit.
-[33mf54d79e[m Stop tracking .env, add .env.example
-[33m6ae12c2[m[33m ([m[1;31morigin/khushnur-c233518[m[33m)[m Merge branch 'main' into khushnur-c233518
-[33mfed3d28[m sending database details
-[33m2148780[m Real login/register, live admin dashboard
