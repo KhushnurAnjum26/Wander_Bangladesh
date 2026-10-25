@@ -29,11 +29,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/divisions', divisionRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/packages', packageRoutes);
-app.use('/api/agency', agencyRoutes); // ← নতুন
-// app.use('/api/bookings', bookingRoutes);
-// app.use('/api/payments', paymentRoutes);
-// app.use('/api/reviews', reviewRoutes);
-// app.use('/api/reports', reportRoutes);
+app.use('/api/agency', agencyRoutes); 
 
 app.use((req, res) => res.status(404).json({ success: false, message: `Route not found: ${req.originalUrl}` }));
 app.use(errorHandler);
