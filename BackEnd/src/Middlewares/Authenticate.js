@@ -1,9 +1,8 @@
-// Authenticate.js
 import jwt from 'jsonwebtoken';
 import User from '../Models/User.js';
 import { ApiError } from '../Utils/ApiResponse.js';
 
-const authenticate = async (req, res, next) => {
+export const authenticate = async (req, res, next) => {
   try {
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) throw new ApiError(401, 'Not logged in');
@@ -17,4 +16,5 @@ const authenticate = async (req, res, next) => {
   }
 };
 
+export const protect = authenticate; // alias
 export default authenticate;

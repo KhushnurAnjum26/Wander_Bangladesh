@@ -20,8 +20,7 @@ const FACILITY_STYLE = {
     wellness: 'bg-teal-100 text-teal-700',
 };
 
-export default function RangpurExperience() {
-    const division = rangpur;
+export default function RangpurExperience({ division = rangpur }) {
     const [activityFilter, setActivityFilter] = useState('all');
     const [facilityFilter, setFacilityFilter] = useState('all');
 

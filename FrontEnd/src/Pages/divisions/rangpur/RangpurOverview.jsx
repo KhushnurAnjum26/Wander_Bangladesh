@@ -16,8 +16,7 @@ const SECTIONS = [
     { id: 'facilities', label: 'Facilities' },
 ];
 
-export default function RangpurOverview() {
-    const division = rangpur;
+export default function RangpurOverview({ division = rangpur }) {
     const [activeSection, setActiveSection] = useState('overview');
     const [progress, setProgress] = useState(0);
 

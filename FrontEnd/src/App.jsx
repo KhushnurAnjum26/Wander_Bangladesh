@@ -3,18 +3,57 @@ import { api } from './config/api';
 import Navbar from './components/Navbar';
 import Home from './Pages/Home';
 import Divisions from './Pages/Divisions';
-import DivisionDetail from './Pages/DivisionDetails';
+import DivisionPage from './Pages/DivisionPage';
 import Admin from './Pages/Dashboards/Admin';
 import Agency from './Pages/Dashboards/Agency';
 import Traveller from './Pages/Dashboards/Traveller';
 import Login from './Pages/Auth/Login';
 import Register from './Pages/Auth/Register';
 
+// Login / sign-up pages: page name -> which portal and form
+const AUTH_PAGES = {
+  login: { portal: 'traveller', form: 'login' },
+  register: { portal: 'traveller', form: 'register' },
+  'agency-login': { portal: 'agency', form: 'login' },
+  'agency-register': { portal: 'agency', form: 'register' },
+  // Admin login has a secret address (set in FrontEnd/.env.local) and no links to it anywhere
+  [import.meta.env.VITE_ADMIN_LOGIN_PATH || 'admin-login']: { portal: 'admin', form: 'login' },
+};
+
 function App() {
-  const [page, setPage] = useState('home');
-  const [selectedDivision, setSelectedDivision] = useState('dhaka');
+  // Page lives in the URL hash, e.g.  #/divisions   #/division/khulna   #/agency-login   #/dashboard/Content
+  const readHash = () => {
+    const [first, second] = window.location.hash.replace(/^#\/?/, '').split('/');
+    if (first === 'division') return { page: 'detail', division: second || 'dhaka' };
+    return { page: first || 'home', division: null };
+  };
+
+  // useState lines must come BEFORE the effects that use them
+  const [page, setPage] = useState(() => readHash().page);
+  const [selectedDivision, setSelectedDivision] = useState(() => readHash().division || 'dhaka');
   const [currentUser, setCurrentUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
+
+  // Whenever the page changes, write it into the URL
+  useEffect(() => {
+    const hash = page === 'home' ? '' : page === 'detail' ? `#/division/${selectedDivision}` : `#/${page}`;
+    const current = window.location.hash;
+    // keep extra parts like #/dashboard/Content (the admin tab) when the page itself didn't change
+    if (hash ? !current.startsWith(hash) : current) {
+      window.history.pushState(null, '', hash || window.location.pathname);
+    }
+  }, [page, selectedDivision]);
+
+  // Browser Back / Forward buttons
+  useEffect(() => {
+    const onPop = () => {
+      const { page: p, division } = readHash();
+      if (division) setSelectedDivision(division);
+      setPage(p);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   // Stay logged in after page refresh
   useEffect(() => {
@@ -49,9 +88,11 @@ function App() {
       return (
         <div className="min-h-screen bg-[#f5ede0] p-8 text-center">
           <h2 className="text-2xl font-semibold">Please log in to access your dashboard.</h2>
-          <button onClick={() => navigate('login')} className="mt-5 rounded-lg bg-[#1e3d28] px-5 py-3 text-white">
-            Go to Login
-          </button>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <button onClick={() => navigate('login')} className="rounded-full bg-[#1e3d28] px-5 py-3 text-white">Traveller login</button>
+            <button onClick={() => navigate('agency-login')} className="rounded-full bg-[#c4602a] px-5 py-3 text-white">Agency login</button>
+            {/* <button onClick={() => navigate('admin-login')} className="rounded-full border border-[#1e3d28] px-5 py-3">Admin login</button> */}
+          </div>
         </div>
       );
     }
@@ -96,8 +137,12 @@ function App() {
     return <div className="min-h-screen bg-[#f5ede0] flex items-center justify-center">Loading…</div>;
   }
 
-  if (page === 'login') return <Login onLogin={handleLogin} onNavigate={navigate} />;
-  if (page === 'register') return <Register onRegister={handleLogin} onNavigate={navigate} />;
+  const auth = AUTH_PAGES[page];
+  if (auth) {
+    return auth.form === 'login'
+      ? <Login key={page} portal={auth.portal} onLogin={handleLogin} onNavigate={navigate} />
+      : <Register key={page} portal={auth.portal} onRegister={handleLogin} onNavigate={navigate} />;
+  }
   if (page === 'dashboard') return renderDashboard();
 
   return (
@@ -106,7 +151,7 @@ function App() {
 
       {page === 'home' && <Home onNavigate={navigate} />}
       {page === 'divisions' && <Divisions onNavigate={navigate} />}
-      {page === 'detail' && <DivisionDetail divisionId={selectedDivision} onNavigate={navigate} />}
+      {page === 'detail' && <DivisionPage divisionId={selectedDivision} onNavigate={navigate} />}
     </div>
   );
 }

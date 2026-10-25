@@ -1,31 +1,35 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-
-import "./Config/env.js"; // must be first: loads .env before anything reads process.env
-import dbModule from './Config/db.js';
-import createApp from "./App.js";
-import seedDemoIfEmpty from './Seed.js';
-
+import { UPLOAD_DIR } from './Config/Cloudinary.js';
 
 import connectDB from './Config/Database.js';
 import errorHandler from './Middlewares/ErrorHandler.js';
 
+// Our modules
 import authRoutes from './Modules/Auth/Auth.Routes.js';
 import divisionRoutes from './Modules/Divisions/Division.Routes.js';
 import adminRoutes from './Modules/Admin/Admin.Routes.js';
-// Uncomment ONLY after all 3 files (Service, Controller, Routes) exist:
 import packageRoutes from './Modules/Packages/Package.Routes.js';
 import bookingRoutes from './Modules/Bookings/Booking.Routes.js';
 import paymentRoutes from './Modules/Payments/Payment.Routes.js';
-// import reviewRoutes  from './Modules/Reviews/Review.Routes.js';
-// import reportRoutes  from './Modules/Reports/Report.Routes.js';
+import reportRoutes from './Modules/Reports/Report.Routes.js';
+// import reviewRoutes from './Modules/Reviews/Review.Routes.js';
+
+// Teammate's traveller modules
+import messageRoutes from './Modules/Messages/Message.Routes.js';
+import notificationRoutes from './Modules/Notifications/Notification.Routes.js';
+import supportRoutes from './Modules/Support/Support.Routes.js';
+import travellerRoutes from './Modules/Traveller/Traveller.Routes.js';
+import savedPlaceRoutes from './Modules/SavedPlaces/SavedPlace.Routes.js';
+import packageBookingRoutes from './Modules/Bookings/PackageBooking.Routes.js';
+import recommendationRoutes from './Modules/Recommendations/Recommendation.Routes.js';
 
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }));
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true })); // SSLCommerz sends form data
 
 app.get('/', (req, res) => res.send('Wander Bangladesh API is running'));
 app.get('/api/health', (req, res) => res.json({ success: true, message: 'OK' }));
@@ -36,8 +40,19 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/packages', packageRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/package-bookings', packageBookingRoutes);
+app.use('/api/recommendations', recommendationRoutes); // AI dining assistant
 // app.use('/api/reviews', reviewRoutes);
-// app.use('/api/reports', reportRoutes);
+
+app.use('/api/messages', messageRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/support', supportRoutes);
+app.use('/api/traveller', travellerRoutes);
+app.use('/api/saved-places', savedPlaceRoutes);
+
+// Images uploaded from the admin dashboard (when Cloudinary isn't configured)
+app.use('/api/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
 
 app.use((req, res) => res.status(404).json({ success: false, message: `Route not found: ${req.originalUrl}` }));
 app.use(errorHandler);
@@ -46,19 +61,3 @@ const PORT = process.env.PORT || 5000;
 connectDB().then(() => {
   app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
 });
-
-// MongoDB connection lives in Config/db.js (owned by the DB teammate): default export or named connectDB.
-const connectDB = dbModule.default ?? dbModule.connectDB ?? dbModule.connectDb ?? dbModule.connect;
-if (typeof connectDB !== "function") {
-  throw new Error("Server.js: Config/db.js must export the connect function (default export or `connectDB`).");
-}
-
-try {
-  await connectDB();
-  if (process.env.SEED_DEMO !== "false" && !env.isProd) await seedDemoIfEmpty();
-  createApp().listen(env.port, () => console.log(`API listening on http://localhost:${env.port}`));
-} catch (err) {
-  console.error("Failed to start the server:", err?.message ?? err);
-  console.error("Is MongoDB running and is the connection string in .env correct?");
-  process.exit(1);
-}

@@ -29,3 +29,6 @@ dist-ssr
 !.env.example
 
 
+
+# Locally uploaded images (use Cloudinary in production)
+uploads/

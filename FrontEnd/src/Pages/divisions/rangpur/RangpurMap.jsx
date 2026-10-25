@@ -20,8 +20,7 @@ const TYPE_STYLE = {
 };
 const VISIBLE = 3; // how many cards show before "See more"
 
-export default function RangpurMap() {
-    const division = rangpur;
+export default function RangpurMap({ division = rangpur }) {
     const [selectedSpot, setSelectedSpot] = useState(division.touristSpots[0]?.name ?? null);
     const [spotFilter, setSpotFilter] = useState('all');
     const [areaFilter, setAreaFilter] = useState('all');

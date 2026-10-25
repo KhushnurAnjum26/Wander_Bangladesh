@@ -23,8 +23,9 @@ const FACILITY_ICONS = {
   information: "ℹ️",
   wellness: "🧘"
 };
-function DivisionDetail({ divisionId, onNavigate }) {
-  const division = divisions.find((d) => d.id === divisionId);
+function DivisionDetail({ divisionId, onNavigate, division: divisionFromApi }) {
+  // Data comes from the database (via DivisionPage); local file is only a fallback
+  const division = divisionFromApi || divisions.find((d) => d.id === divisionId);
   const [activeSection, setActiveSection] = useState("overview");
   const [selectedSpot, setSelectedSpot] = useState(0);
   const [facilityFilter, setFacilityFilter] = useState("all");

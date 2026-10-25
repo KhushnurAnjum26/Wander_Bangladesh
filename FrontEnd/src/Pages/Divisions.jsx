@@ -3,12 +3,8 @@ import { divisions as localDivisions } from "../data/bangladesh";
 import { api } from "../config/api";
 import BangladeshMap from "../components/BangladeshMap";
 
-// Only these divisions have a detail page. Others belong to teammates (coming soon).
-const ACTIVE_NAMES = ["dhaka", "chattogram", "sylhet", "mymensingh", "barishal"];
-const isActiveDivision = (id) => {
-  const d = localDivisions.find((x) => x.id === id);
-  return !!d && ACTIVE_NAMES.some((n) => d.name.toLowerCase().includes(n));
-};
+// Used only if the backend is offline. Normally "isPublished" comes from the database.
+const LOCAL_ACTIVE = ["dhaka", "chattogram", "sylhet", "mymensingh", "barishal", "khulna", "rajshahi", "rangpur"];
 const TAG_FILTERS = ["All", "Nature", "Cultural", "Adventure", "Wildlife", "History", "Wellness"];
 const TAG_MAP = {
   All: [],
@@ -30,6 +26,14 @@ function Divisions({ onNavigate }) {
       .then((data) => { if (data?.length) setDivisions(data); })
       .catch((err) => console.warn("Using local divisions:", err.message));
   }, []);
+
+  // A division is clickable when the database marks it as published
+  const isActiveDivision = (id) => {
+    const d = divisions.find((x) => x.id === id);
+    return !!d && (d.isPublished ?? LOCAL_ACTIVE.includes(id));
+  };
+  // The API sends counts (light payload); local data has full arrays
+  const count = (d, key) => d.counts?.[key] ?? d[key]?.length ?? 0;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -38,7 +42,7 @@ function Divisions({ onNavigate }) {
     if (!provinceMatch) return false;
     if (selectedTag === "All") return true;
     const allowedTags = TAG_MAP[selectedTag];
-    return d.tags.some((t) => allowedTags.some((a) => t.toLowerCase().includes(a.toLowerCase())));
+    return (d.tags || []).some((t) => allowedTags.some((a) => t.toLowerCase().includes(a.toLowerCase())));
   });
   return <div className="min-h-screen bg-[#f5ede0] pt-16">
     {
@@ -228,15 +232,15 @@ function Divisions({ onNavigate }) {
                 }
                 <div className="grid grid-cols-3 gap-2 mb-4 py-3 border-t border-b border-[#e8ddd0]">
                   <div className="text-center">
-                    <div className="text-xs font-semibold text-[#1e3d28]">{div.touristSpots.length}</div>
+                    <div className="text-xs font-semibold text-[#1e3d28]">{count(div, "touristSpots")}</div>
                     <div className="text-[10px] text-[#8a7a68]">Spots</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-xs font-semibold text-[#1e3d28]">{div.activities.length}</div>
+                    <div className="text-xs font-semibold text-[#1e3d28]">{count(div, "activities")}</div>
                     <div className="text-[10px] text-[#8a7a68]">Activities</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-xs font-semibold text-[#1e3d28]">{div.restaurants.length}</div>
+                    <div className="text-xs font-semibold text-[#1e3d28]">{count(div, "restaurants")}</div>
                     <div className="text-[10px] text-[#8a7a68]">Restaurants</div>
                   </div>
                 </div>

@@ -5,8 +5,20 @@ export const register = async (req, res, next) => {
   try { sendSuccess(res, await AuthService.registerUser(req.body), 'Registered', 201); }
   catch (err) { next(err); }
 };
+
 export const login = async (req, res, next) => {
   try { sendSuccess(res, await AuthService.loginUser(req.body), 'Logged in'); }
   catch (err) { next(err); }
 };
+
 export const me = (req, res) => sendSuccess(res, AuthService.getMe(req.user));
+
+export const changePassword = async (req, res, next) => {
+  try { await AuthService.changePassword(req.user._id, req.body); sendSuccess(res, null, 'Password changed'); }
+  catch (err) { next(err); }
+};
+
+export const updateProfile = async (req, res, next) => {
+  try { sendSuccess(res, await AuthService.updateProfile(req.user._id, req.body), 'Profile updated'); }
+  catch (err) { next(err); }
+};

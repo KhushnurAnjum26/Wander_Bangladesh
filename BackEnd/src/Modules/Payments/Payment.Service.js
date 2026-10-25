@@ -56,6 +56,7 @@ export const confirmPayment = async ({ tran_id, val_id }) => {
 
   payment.status = ok ? 'success' : 'failed';
   payment.method = check?.card_type || check?.card_issuer || 'SSLCommerz';
+  payment.bankTranId = check?.bank_tran_id;
   await payment.save();
 
   if (ok) await Booking.findByIdAndUpdate(payment.booking, { paymentStatus: 'paid' });

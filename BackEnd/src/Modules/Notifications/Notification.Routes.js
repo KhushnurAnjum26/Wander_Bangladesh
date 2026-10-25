@@ -2,7 +2,7 @@ import { Router } from "express";
 import { authenticate } from "../../Middlewares/Authenticate.js";
 import { authorizeRole } from "../../Middlewares/AuthorizeRole.js";
 import { asyncHandler } from "../../Utils/AsyncHandler.js";
-import * as c from "./Notifications.Controller.js";
+import * as c from "./Notification.Controller.js";
 
 const router = Router();
 router.use(authenticate, authorizeRole("traveller"));

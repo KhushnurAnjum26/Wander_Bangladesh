@@ -19,7 +19,7 @@ export default function DetailsModal({ item, onClose }) {
             <div className="absolute inset-0 bg-gradient-to-t from-[#0e2018]/90 via-[#0e2018]/30 to-transparent" />
             <div className="absolute bottom-5 left-7 right-16">
               {tag && (
-                <span className="inline-block mb-2 px-3 py-1 rounded-full bg-[#c4602a] text-[#f5ede0] text-sm font-bold uppercase tracking-widest">
+                <span className="inline-block mb-2 px-3 py-1 rounded-full bg-[#c4602a] text-[#f5ede0] text-xs font-bold uppercase tracking-[0.16em]">
                   {tag}
                 </span>
               )}
