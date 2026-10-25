@@ -1,178 +1,149 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from "react";
+import { Icon, StatusPill } from "../../components/ui";
+import { AuthPanel, TravelerOverview, TravelerPage, TravelerDetail, travelerDetailTitle } from "./TravelerPortal";
+import { api, getToken, setToken } from "../config/api";
 const roleContent = {
-    user: {
-        label: 'Traveler',
-        eyebrow: 'Traveler dashboard',
-        title: 'Welcome back, Ayesha',
-        description: 'Your next Bangladesh story is taking shape.',
-        person: 'Ayesha Rahman',
-        initials: 'AR',
-        nav: [
-            { label: 'Overview', icon: 'home' },
-            { label: 'My journeys', icon: 'map' },
-            { label: 'Saved places', icon: 'heart' },
-            { label: 'Payments', icon: 'briefcase' },
-            { label: 'Messages', icon: 'message' },
-            { label: 'Preferences', icon: 'settings' },
-        ],
-        metrics: [
-            { label: 'Upcoming trips', value: '2', note: 'Next in 12 days', icon: 'calendar' },
-            { label: 'Saved places', value: '14', note: 'Across 6 divisions', icon: 'heart' },
-            { label: 'Travel credits', value: '৳48K', note: 'Available to spend', icon: 'compass' },
-        ],
-    },
-    agency: {
-        label: 'Agency',
-        eyebrow: 'Agency workspace',
-        title: 'Good morning, Farhan',
-        description: 'Your experiences are inspiring more travel this month.',
-        person: 'Bengal Trails',
-        initials: 'BT',
-        nav: [
-            { label: 'Overview', icon: 'home' },
-            { label: 'Bookings', icon: 'calendar' },
-            { label: 'Experiences', icon: 'briefcase' },
-            { label: 'Customers', icon: 'users' },
-            { label: 'Payments', icon: 'briefcase' },
-            { label: 'Messages', icon: 'message' },
-            { label: 'Analytics', icon: 'chart' },
-        ],
-        metrics: [
-            { label: 'Monthly revenue', value: '৳8.4M', note: 'vs. ৳6.9M last month', trend: '+21.7%', icon: 'chart' },
-            { label: 'Active bookings', value: '38', note: '12 arriving this week', trend: '+8.4%', icon: 'calendar' },
-            { label: 'Guest satisfaction', value: '4.9', note: 'From 184 verified reviews', trend: '+0.2', icon: 'heart' },
-        ],
-    },
-    admin: {
-        label: 'Admin',
-        eyebrow: 'Operations command center',
-        title: 'Bangladesh at a glance',
-        description: 'Monitor platform health, partners, and traveler activity.',
-        person: 'Platform Admin',
-        initials: 'PA',
-        nav: [
-            { label: 'Overview', icon: 'home' },
-            { label: 'Agencies', icon: 'briefcase' },
-            { label: 'Travelers', icon: 'users' },
-            { label: 'Approvals', icon: 'shield' },
-            { label: 'Payouts', icon: 'briefcase' },
-            { label: 'Content', icon: 'map' },
-            { label: 'Reports', icon: 'chart' },
-        ],
-        metrics: [
-            { label: 'Gross booking value', value: '৳128M', note: 'Across all divisions', trend: '+18.2%', icon: 'chart' },
-            { label: 'Active travelers', value: '12,480', note: '1,204 new this month', trend: '+10.6%', icon: 'users' },
-            { label: 'Verified agencies', value: '86', note: '7 awaiting review', trend: '+4.9%', icon: 'shield' },
-        ],
-    },
+  user: {
+    label: "Traveler",
+    eyebrow: "Traveler dashboard",
+    title: "Welcome back, Ayesha",
+    description: "Your next Bangladesh story is taking shape.",
+    person: "Ayesha Rahman",
+    initials: "AR",
+    nav: [
+      { label: "Overview", icon: "home" },
+      { label: "My journeys", icon: "map" },
+      { label: "Saved places", icon: "heart" },
+      { label: "Payments", icon: "briefcase" },
+      { label: "Messages", icon: "message" },
+      { label: "Preferences", icon: "settings" }
+    ],
+    metrics: [
+      { label: "Upcoming trips", value: "2", note: "Next in 12 days", icon: "calendar" },
+      { label: "Saved places", value: "14", note: "Across 6 divisions", icon: "heart" },
+      { label: "Travel credits", value: "৳48K", note: "Available to spend", icon: "compass" }
+    ]
+  },
+  agency: {
+    label: "Agency",
+    eyebrow: "Agency workspace",
+    title: "Good morning, Farhan",
+    description: "Your experiences are inspiring more travel this month.",
+    person: "Bengal Trails",
+    initials: "BT",
+    nav: [
+      { label: "Overview", icon: "home" },
+      { label: "Bookings", icon: "calendar" },
+      { label: "Experiences", icon: "briefcase" },
+      { label: "Customers", icon: "users" },
+      { label: "Payments", icon: "briefcase" },
+      { label: "Messages", icon: "message" },
+      { label: "Analytics", icon: "chart" }
+    ],
+    metrics: [
+      { label: "Monthly revenue", value: "৳8.4M", note: "vs. ৳6.9M last month", trend: "+21.7%", icon: "chart" },
+      { label: "Active bookings", value: "38", note: "12 arriving this week", trend: "+8.4%", icon: "calendar" },
+      { label: "Guest satisfaction", value: "4.9", note: "From 184 verified reviews", trend: "+0.2", icon: "heart" }
+    ]
+  },
+  admin: {
+    label: "Admin",
+    eyebrow: "Operations command center",
+    title: "Bangladesh at a glance",
+    description: "Monitor platform health, partners, and traveler activity.",
+    person: "Platform Admin",
+    initials: "PA",
+    nav: [
+      { label: "Overview", icon: "home" },
+      { label: "Agencies", icon: "briefcase" },
+      { label: "Travelers", icon: "users" },
+      { label: "Approvals", icon: "shield" },
+      { label: "Payouts", icon: "briefcase" },
+      { label: "Content", icon: "map" },
+      { label: "Reports", icon: "chart" }
+    ],
+    metrics: [
+      { label: "Gross booking value", value: "৳128M", note: "Across all divisions", trend: "+18.2%", icon: "chart" },
+      { label: "Active travelers", value: "12,480", note: "1,204 new this month", trend: "+10.6%", icon: "users" },
+      { label: "Verified agencies", value: "86", note: "7 awaiting review", trend: "+4.9%", icon: "shield" }
+    ]
+  }
 };
 const activityByRole = {
-    user: [
-        { title: 'Sundarbans cruise confirmed', meta: 'Sylhet Division · Jun 18', status: 'Confirmed', icon: 'check' },
-        { title: 'Bengal Trails sent you a message', meta: 'Kaptai Lake escape · 2h ago', status: 'Reply', icon: 'message' },
-        { title: 'Ratargul Boat Trail saved', meta: 'Barishal Division · Yesterday', status: 'Saved', icon: 'heart' },
-    ],
-    agency: [
-        { title: 'New booking from Camille N.', meta: 'Tea & Hills · 4 guests', status: 'New', icon: 'calendar' },
-        { title: 'Payment released', meta: 'Booking BD-2048 · ৳640,000', status: 'Paid', icon: 'check' },
-        { title: 'New five-star review', meta: 'Sundarbans Wildlife Cruise · 38m ago', status: 'View', icon: 'heart' },
-    ],
-    admin: [
-        { title: 'Delta Adventures requested verification', meta: 'Agency application · 12m ago', status: 'Review', icon: 'shield' },
-        { title: "High demand detected in Cox's Bazar", meta: 'Bookings up 34% week over week', status: 'Insight', icon: 'chart' },
-        { title: 'Content update submitted', meta: 'Khulna Division travel advisory', status: 'Approve', icon: 'map' },
-    ],
+  user: [
+    { title: "Sundarbans cruise confirmed", meta: "Sylhet Division · Jun 18", status: "Confirmed", icon: "check" },
+    { title: "Bengal Trails sent you a message", meta: "Kaptai Lake escape · 2h ago", status: "Reply", icon: "message" },
+    { title: "Ratargul Boat Trail saved", meta: "Barishal Division · Yesterday", status: "Saved", icon: "heart" }
+  ],
+  agency: [
+    { title: "New booking from Camille N.", meta: "Tea & Hills · 4 guests", status: "New", icon: "calendar" },
+    { title: "Payment released", meta: "Booking BD-2048 · ৳640,000", status: "Paid", icon: "check" },
+    { title: "New five-star review", meta: "Sundarbans Wildlife Cruise · 38m ago", status: "View", icon: "heart" }
+  ],
+  admin: [
+    { title: "Delta Adventures requested verification", meta: "Agency application · 12m ago", status: "Review", icon: "shield" },
+    { title: "High demand detected in Cox's Bazar", meta: "Bookings up 34% week over week", status: "Insight", icon: "chart" },
+    { title: "Content update submitted", meta: "Khulna Division travel advisory", status: "Approve", icon: "map" }
+  ]
 };
 const trips = [
     { name: 'Hills & Coast', date: '18–24 Jun', location: 'Chattogram + Sylhet', progress: 72 },
     { name: 'Old Dhaka Heritage Weekend', date: '12–14 Jul', location: 'Dhaka Division', progress: 38 },
 ];
-function Icon({ name, className = 'w-5 h-5' }) {
-    const paths = {
-        home: <><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5M9 21v-7h6v7"/></>,
-        calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></>,
-        heart: <path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>,
-        message: <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/>,
-        settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></>,
-        map: <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15M15 6v15"/></>,
-        briefcase: <><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/></>,
-        users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></>,
-        chart: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></>,
-        shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>,
-        bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,
-        search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
-        arrow: <><path d="M5 12h14M13 6l6 6-6 6"/></>,
-        check: <path d="m5 12 4 4L19 6"/>,
-        clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
-        plus: <path d="M12 5v14M5 12h14"/>,
-        compass: <><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></>,
-        logout: <><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 3h6v18h-6"/></>,
-        menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
-    };
-    return (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {paths[name]}
-    </svg>);
-}
 const workspaceRows = {
-    'user:My journeys': [
-        { primary: 'Hills & Coast', secondary: '18–24 June 2025', detail: 'Chattogram + Sylhet · 2 travelers', status: 'Confirmed' },
-        { primary: 'Old Dhaka Heritage Weekend', secondary: '12–14 July 2025', detail: 'Dhaka Division · 2 travelers', status: 'Planning' },
-        { primary: 'Sundarbans Safari Escape', secondary: '8–10 March 2025', detail: 'Khulna Division · 4 travelers', status: 'Completed' },
-    ],
-    'agency:Bookings': [
-        { primary: 'BD-2841 · Camille N.', secondary: 'Tea & Hills Signature Tour', detail: '4 guests · 18–24 Jun', status: 'Confirmed' },
-        { primary: 'BD-2839 · Liam A.', secondary: 'Sundarbans Wildlife Cruise', detail: '2 guests · 21 Jun', status: 'Pending' },
-        { primary: 'BD-2834 · Sofia M.', secondary: 'Ratargul Forest Experience', detail: '3 guests · 26–28 Jun', status: 'Paid' },
-        { primary: 'BD-2828 · Noah K.', secondary: 'Old Dhaka Food & Culture', detail: '6 guests · 29 Jun', status: 'Confirmed' },
-    ],
-    'agency:Customers': [
-        { primary: 'Camille Niyonzima', secondary: 'camille@example.com', detail: '3 bookings · ৳1.8M lifetime value', status: 'Returning' },
-        { primary: 'Liam Anderson', secondary: 'liam@example.com', detail: '1 booking · United Kingdom', status: 'New' },
-        { primary: 'Sofia Martinez', secondary: 'sofia@example.com', detail: '2 bookings · Spain', status: 'Returning' },
-    ],
-    'admin:Agencies': [
-        { primary: 'Bengal Trails Bangladesh', secondary: 'Dhaka Division · ID AG-0086', detail: '184 bookings · 4.9 rating', status: 'Verified' },
-        { primary: 'Delta Adventures', secondary: 'Sylhet Division · ID AG-0094', detail: 'Credentials submitted 12 min ago', status: 'Review' },
-        { primary: 'Sundarban Wild Escapes', secondary: 'Chattogram Division · ID AG-0072', detail: '96 bookings · 4.8 rating', status: 'Verified' },
-        { primary: 'Bengal Heritage Tours', secondary: 'Barishal Division · ID AG-0091', detail: 'Insurance document expires soon', status: 'Attention' },
-    ],
-    'admin:Travelers': [
-        { primary: 'Ayesha Rahman', secondary: 'Dhaka, Bangladesh · TR-12480', detail: '4 journeys · Joined March 2024', status: 'Active' },
-        { primary: 'Camille Niyonzima', secondary: 'Paris, France · TR-12479', detail: '3 journeys · Joined April 2024', status: 'Active' },
-        { primary: 'Liam Anderson', secondary: 'London, UK · TR-12478', detail: '1 upcoming journey', status: 'New' },
-    ],
-    'admin:Approvals': [
-        { primary: 'Delta Adventures verification', secondary: 'Agency credentials', detail: 'Business license, insurance and owner ID', status: 'High priority' },
-        { primary: 'Khulna Division advisory', secondary: 'Content update', detail: 'Submitted by Bangladesh Tourism Board', status: 'Review' },
-        { primary: 'Kaptai Lake Kayak Weekend', secondary: 'New experience', detail: 'Submitted by Sundarban Wild Escapes', status: 'Review' },
-    ],
+  "user:My journeys": [
+    { primary: "Hills & Coast", secondary: "18–24 June 2025", detail: "Chattogram + Sylhet · 2 travelers", status: "Confirmed" },
+    { primary: "Old Dhaka Heritage Weekend", secondary: "12–14 July 2025", detail: "Dhaka Division · 2 travelers", status: "Planning" },
+    { primary: "Sundarbans Safari Escape", secondary: "8–10 March 2025", detail: "Khulna Division · 4 travelers", status: "Completed" }
+  ],
+  "agency:Bookings": [
+    { primary: "BD-2841 · Camille N.", secondary: "Tea & Hills Signature Tour", detail: "4 guests · 18–24 Jun", status: "Confirmed" },
+    { primary: "BD-2839 · Liam A.", secondary: "Sundarbans Wildlife Cruise", detail: "2 guests · 21 Jun", status: "Pending" },
+    { primary: "BD-2834 · Sofia M.", secondary: "Ratargul Forest Experience", detail: "3 guests · 26–28 Jun", status: "Paid" },
+    { primary: "BD-2828 · Noah K.", secondary: "Old Dhaka Food & Culture", detail: "6 guests · 29 Jun", status: "Confirmed" }
+  ],
+  "agency:Customers": [
+    { primary: "Camille Niyonzima", secondary: "camille@example.com", detail: "3 bookings · ৳1.8M lifetime value", status: "Returning" },
+    { primary: "Liam Anderson", secondary: "liam@example.com", detail: "1 booking · United Kingdom", status: "New" },
+    { primary: "Sofia Martinez", secondary: "sofia@example.com", detail: "2 bookings · Spain", status: "Returning" }
+  ],
+  "admin:Agencies": [
+    { primary: "Bengal Trails Bangladesh", secondary: "Dhaka Division · ID AG-0086", detail: "184 bookings · 4.9 rating", status: "Verified" },
+    { primary: "Delta Adventures", secondary: "Sylhet Division · ID AG-0094", detail: "Credentials submitted 12 min ago", status: "Review" },
+    { primary: "Sundarban Wild Escapes", secondary: "Chattogram Division · ID AG-0072", detail: "96 bookings · 4.8 rating", status: "Verified" },
+    { primary: "Bengal Heritage Tours", secondary: "Barishal Division · ID AG-0091", detail: "Insurance document expires soon", status: "Attention" }
+  ],
+  "admin:Travelers": [
+    { primary: "Ayesha Rahman", secondary: "Dhaka, Bangladesh · TR-12480", detail: "4 journeys · Joined March 2024", status: "Active" },
+    { primary: "Camille Niyonzima", secondary: "Paris, France · TR-12479", detail: "3 journeys · Joined April 2024", status: "Active" },
+    { primary: "Liam Anderson", secondary: "London, UK · TR-12478", detail: "1 upcoming journey", status: "New" }
+  ],
+  "admin:Approvals": [
+    { primary: "Delta Adventures verification", secondary: "Agency credentials", detail: "Business license, insurance and owner ID", status: "High priority" },
+    { primary: "Khulna Division advisory", secondary: "Content update", detail: "Submitted by Bangladesh Tourism Board", status: "Review" },
+    { primary: "Kaptai Lake Kayak Weekend", secondary: "New experience", detail: "Submitted by Sundarban Wild Escapes", status: "Review" }
+  ]
 };
 const cardContent = {
-    'user:Saved places': [
-        { title: 'Sundarbans Mangrove Forest', meta: 'Sylhet Division · Wildlife', icon: 'map', badge: 'Top pick' },
-        { title: 'Kaptai Lake', meta: 'Chattogram Division · Wellness', icon: 'heart', badge: 'Saved' },
-        { title: 'Ratargul Boat Trail', meta: 'Barishal Division · Adventure', icon: 'compass', badge: 'Popular' },
-        { title: 'Kimironko Market', meta: 'Dhaka Division · Culture', icon: 'map', badge: 'Saved' },
-    ],
-    'agency:Experiences': [
-        { title: 'Tea & Hills Signature', meta: '7 days · From ৳1.2M', icon: 'map', badge: 'Live' },
-        { title: 'Sundarbans Wildlife Cruise', meta: '2 days · From ৳420K', icon: 'compass', badge: 'Live' },
-        { title: 'Old Dhaka Food & Culture', meta: '1 day · From ৳85K', icon: 'heart', badge: 'Draft' },
-        { title: 'Kaptai Lake Weekend', meta: '3 days · Pricing incomplete', icon: 'plus', badge: 'In progress' },
-    ],
-    'admin:Content': [
-        { title: 'Division guides', meta: '5 published · Updated today', icon: 'map', badge: 'Current' },
-        { title: 'Travel advisories', meta: '8 active · 1 awaiting review', icon: 'shield', badge: 'Review' },
-        { title: 'Featured stories', meta: '24 published · 3 drafts', icon: 'heart', badge: 'Healthy' },
-        { title: 'Facility directory', meta: '1,248 locations · 92% verified', icon: 'compass', badge: 'Update' },
-    ],
+  "user:Saved places": [
+    { title: "Sundarbans Mangrove Forest", meta: "Sylhet Division · Wildlife", icon: "map", badge: "Top pick" },
+    { title: "Kaptai Lake", meta: "Chattogram Division · Wellness", icon: "heart", badge: "Saved" },
+    { title: "Ratargul Boat Trail", meta: "Barishal Division · Adventure", icon: "compass", badge: "Popular" },
+    { title: "Kimironko Market", meta: "Dhaka Division · Culture", icon: "map", badge: "Saved" }
+  ],
+  "agency:Experiences": [
+    { title: "Tea & Hills Signature", meta: "7 days · From ৳1.2M", icon: "map", badge: "Live" },
+    { title: "Sundarbans Wildlife Cruise", meta: "2 days · From ৳420K", icon: "compass", badge: "Live" },
+    { title: "Old Dhaka Food & Culture", meta: "1 day · From ৳85K", icon: "heart", badge: "Draft" },
+    { title: "Kaptai Lake Weekend", meta: "3 days · Pricing incomplete", icon: "plus", badge: "In progress" }
+  ],
+  "admin:Content": [
+    { title: "Division guides", meta: "5 published · Updated today", icon: "map", badge: "Current" },
+    { title: "Travel advisories", meta: "8 active · 1 awaiting review", icon: "shield", badge: "Review" },
+    { title: "Featured stories", meta: "24 published · 3 drafts", icon: "heart", badge: "Healthy" },
+    { title: "Facility directory", meta: "1,248 locations · 92% verified", icon: "compass", badge: "Update" }
+  ]
 };
-function StatusPill({ status }) {
-    const positive = ['Confirmed', 'Paid', 'Verified', 'Active', 'Live', 'Current', 'Healthy', 'Returning'].includes(status);
-    return (<span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${positive ? 'bg-forest/10 text-forest' : 'bg-earth/10 text-earth-dark'}`}>
-      {status}
-    </span>);
-}
 function WorkspacePage({ role, page, onOpenDetail }) {
     const [filter, setFilter] = useState('All');
     const [selectedMessage, setSelectedMessage] = useState(0);
@@ -725,38 +696,59 @@ function DetailedPage({ role, detail, onBack, onNavigate }) {
     }
     return null;
 }
-export default function Traveller({ user, onExit = () => { } }) {
-    const role = 'user';
-    const [activeNav, setActiveNav] = useState('Overview');
-    const [detailView, setDetailView] = useState(null);
-    const [sidebarOpen, setSidebarOpen] = useState(false);
-    const content = roleContent[role];
-    const activities = activityByRole[role];
-    const detailTitles = {
-        cashout: 'Cash out',
-        'review-queue': 'Review queue',
-        'payment-methods': 'Payment methods',
-        'payment-detail': 'Payment details',
-        'transaction-history': 'Transactions',
-        'itinerary-builder': 'Plan a journey',
-        'create-experience': 'Create experience',
-        'create-content': 'Create content',
-        'compose-message': 'New message',
-        'add-payment-method': 'Add payment method',
-        'request-changes': 'Request changes',
-        support: 'Support',
-        'global-search': 'Search',
-        notifications: 'Notifications',
-    };
-    const quickAction = useMemo(() => {
-        if (role === 'user')
-            return { label: 'Plan a journey', icon: 'compass' };
-        if (role === 'agency')
-            return { label: 'Create experience', icon: 'plus' };
-        return { label: 'Review approvals', icon: 'shield' };
-    }, [role]);
-    return (<div className="min-h-screen bg-cream text-bark flex">
-      {sidebarOpen && (<button className="fixed inset-0 z-40 bg-forest/40 lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close navigation"/>)}
+function Dashboard({ onExit }) {
+  const [role, setRole] = useState("user");
+  const [activeNav, setActiveNav] = useState("Overview");
+  const [detailView, setDetailView] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Traveller account (backed by the Express API). Agency/admin views are still demo data.
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(() => !!getToken());
+  useEffect(() => {
+    if (!getToken()) return;
+    api.me().then((r) => setUser(r.user)).catch(() => setToken(null)).finally(() => setAuthLoading(false));
+  }, []);
+  useEffect(() => {
+    const onSignedOut = () => { setUser(null); setDetailView(null); setActiveNav("Overview"); };
+    window.addEventListener("eb:signed-out", onSignedOut);
+    return () => window.removeEventListener("eb:signed-out", onSignedOut);
+  }, []);
+  const signOut = () => { setToken(null); setUser(null); setDetailView(null); setActiveNav("Overview"); };
+  const baseContent = roleContent[role];
+  const content = role === "user" && user
+    ? { ...baseContent, title: `Welcome back, ${user.name.split(" ")[0]}`, person: user.name, initials: user.initials }
+    : role === "user"
+      ? { ...baseContent, title: "Welcome to your portal", description: "Sign in to plan journeys, save places and manage payments.", person: "Guest", initials: "G" }
+      : baseContent;
+  const activities = activityByRole[role];
+  const detailTitles = {
+    cashout: "Cash out",
+    "review-queue": "Review queue",
+    "payment-methods": "Payment methods",
+    "payment-detail": "Payment details",
+    "transaction-history": "Transactions",
+    "itinerary-builder": "Plan a journey",
+    "create-experience": "Create experience",
+    "create-content": "Create content",
+    "compose-message": "New message",
+    "add-payment-method": "Add payment method",
+    "request-changes": "Request changes",
+    support: "Support",
+    "global-search": "Search",
+    notifications: "Notifications"
+  };
+  const quickAction = useMemo(() => {
+    if (role === "user") return { label: "Plan a journey", icon: "compass" };
+    if (role === "agency") return { label: "Create experience", icon: "plus" };
+    return { label: "Review approvals", icon: "shield" };
+  }, [role]);
+  const switchRole = (nextRole) => {
+    setRole(nextRole);
+    setActiveNav("Overview");
+    setDetailView(null);
+  };
+  return <div className="min-h-screen bg-cream text-bark flex">
+      {sidebarOpen && <button className="fixed inset-0 z-40 bg-forest/40 lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close navigation" />}
 
       <aside className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-forest-dark text-cream flex flex-col transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="h-20 px-6 flex items-center border-b border-cream/10">
@@ -769,13 +761,33 @@ export default function Traveller({ user, onExit = () => { } }) {
           </button>
         </div>
 
+        <div className="p-4">
+          <p className="px-3 text-cream/40 text-xs font-semibold uppercase tracking-widest mb-3">View portal as</p>
+          <div className="grid grid-cols-3 bg-cream/5 rounded-xl p-1">
+            {["user", "agency", "admin"].map((item) => <button
+    key={item}
+    onClick={() => switchRole(item)}
+    className={`py-2 rounded-lg text-xs font-semibold transition-colors ${role === item ? "bg-earth text-cream shadow-sm" : "text-cream/60 hover:text-cream"}`}
+  >
+                {roleContent[item].label}
+              </button>)}
+          </div>
+        </div>
 
         <nav className="flex-1 px-4 py-3 space-y-1">
-          {content.nav.map((item) => (<button key={item.label} onClick={() => { setActiveNav(item.label); setDetailView(null); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeNav === item.label ? 'bg-cream text-forest-dark' : 'text-cream/60 hover:bg-cream/5 hover:text-cream'}`}>
-              <Icon name={item.icon}/>
+          {content.nav.map((item) => <button
+    key={item.label}
+    onClick={() => {
+      setActiveNav(item.label);
+      setDetailView(null);
+      setSidebarOpen(false);
+    }}
+    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeNav === item.label ? "bg-cream text-forest-dark" : "text-cream/60 hover:bg-cream/5 hover:text-cream"}`}
+  >
+              <Icon name={item.icon} />
               {item.label}
-              {item.label === 'Approvals' && <span className="ml-auto bg-earth text-cream text-xs rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">7</span>}
-            </button>))}
+              {item.label === "Approvals" && <span className="ml-auto bg-earth text-cream text-xs rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">7</span>}
+            </button>)}
         </nav>
 
         <div className="p-4 border-t border-cream/10">
@@ -785,7 +797,7 @@ export default function Traveller({ user, onExit = () => { } }) {
               <span className="block text-sm font-semibold truncate">{content.person}</span>
               <span className="block text-xs text-cream/40 capitalize">{role} account</span>
             </span>
-            <button onClick={onExit} className="text-cream/40 hover:text-cream" aria-label="Exit portal"><Icon name="logout"/></button>
+            <button onClick={role === "user" && user ? signOut : onExit} className="text-cream/40 hover:text-cream" aria-label={role === "user" && user ? "Sign out" : "Exit portal"} title={role === "user" && user ? "Sign out" : "Exit portal"}><Icon name="logout" /></button>
           </div>
         </div>
       </aside>
@@ -802,8 +814,8 @@ export default function Traveller({ user, onExit = () => { } }) {
               <Icon name="bell"/>
               <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-earth border-2 border-cream"/>
             </button>
-            <button onClick={() => setDetailView(role === 'admin' ? 'review-queue' : role === 'agency' ? 'create-experience' : 'itinerary-builder')} className="hidden md:flex items-center gap-2 px-4 py-2.5 rounded-full bg-earth text-cream text-sm font-semibold hover:bg-earth-light transition-colors">
-              <Icon name={quickAction.icon} className="w-4 h-4"/>
+            <button onClick={() => setDetailView(role === "admin" ? "review-queue" : role === "agency" ? "create-experience" : "itinerary-builder")} className="hidden md:flex items-center gap-2 px-4 py-2.5 rounded-full bg-earth text-cream text-sm font-semibold hover:bg-earth-light transition-colors">
+              <Icon name={quickAction.icon} className="w-4 h-4" />
               {quickAction.label}
             </button>
           </div>
@@ -814,7 +826,7 @@ export default function Traveller({ user, onExit = () => { } }) {
             <div>
               <p className="text-earth text-xs font-semibold tracking-widest uppercase mb-2">{content.eyebrow}</p>
               <h1 className="font-[var(--font-display)] text-forest text-3xl md:text-5xl font-light">
-                {detailView ? (detailTitles[detailView] ?? (detailView.startsWith('success:') ? 'Complete' : detailView.startsWith('review') ? 'Review details' : 'Open details')) : activeNav === 'Overview' ? content.title : activeNav}
+                {detailView ? (role === "user" ? travelerDetailTitle(detailView) : null) ?? detailTitles[detailView] ?? (detailView.startsWith("success:") ? "Complete" : detailView.startsWith("review") ? "Review details" : "Open details") : activeNav === "Overview" ? content.title : activeNav}
               </h1>
               <p className="text-bark/60 mt-2">{detailView ? 'Review the complete information and take the next action.' : activeNav === 'Overview' ? content.description : `Manage ${activeNav.toLowerCase()} from one focused workspace.`}</p>
             </div>
@@ -824,7 +836,13 @@ export default function Traveller({ user, onExit = () => { } }) {
             </div>
           </div>
 
-          {detailView ? (<DetailedPage role={role} detail={detailView} onBack={() => setDetailView(null)} onNavigate={setDetailView}/>) : activeNav === 'Overview' ? (<>
+          {role === "user" ? (
+            authLoading ? <div className="bg-fog border border-mist/60 rounded-2xl p-8 text-center text-sm text-bark/50">Loading…</div>
+            : !user ? <AuthPanel onAuthed={setUser} />
+            : detailView ? <TravelerDetail detail={detailView} go={setDetailView} back={() => setDetailView(null)} onUserChange={setUser} />
+            : activeNav === "Overview" ? <TravelerOverview user={user} go={setDetailView} goNav={(label) => { setActiveNav(label); setDetailView(null); }} />
+            : <TravelerPage page={activeNav} user={user} go={setDetailView} onUserChange={setUser} />
+          ) : detailView ? <DetailedPage role={role} detail={detailView} onBack={() => setDetailView(null)} onNavigate={setDetailView} /> : activeNav === "Overview" ? <>
           <div className="grid md:grid-cols-3 gap-4 mb-8">
             {content.metrics.map((metric) => (<article key={metric.label} className="bg-fog border border-mist/60 rounded-2xl p-5 hover:shadow-md transition-shadow">
                 <div className="flex items-start justify-between mb-6">
@@ -842,16 +860,16 @@ export default function Traveller({ user, onExit = () => { } }) {
               <div className="px-6 py-5 flex items-center justify-between border-b border-mist/50">
                 <div>
                   <h2 className="font-[var(--font-display)] text-xl font-semibold text-forest">
-                    {role === 'user' ? 'Your journeys' : role === 'agency' ? 'Booking performance' : 'Platform activity'}
+                    {role === "user" ? "Your journeys" : role === "agency" ? "Booking performance" : "Platform activity"}
                   </h2>
                   <p className="text-xs text-bark/45 mt-1">A clear view of what needs your attention</p>
                 </div>
-                <button onClick={() => setDetailView(role === 'admin' ? 'review-queue' : 'record:Performance summary')} className="text-earth text-xs font-semibold flex items-center gap-1 hover:text-earth-dark">View details <Icon name="arrow" className="w-4 h-4"/></button>
+                <button onClick={() => setDetailView(role === "admin" ? "review-queue" : "record:Performance summary")} className="text-earth text-xs font-semibold flex items-center gap-1 hover:text-earth-dark">View details <Icon name="arrow" className="w-4 h-4" /></button>
               </div>
 
-              {role === 'user' ? (<div className="p-5 space-y-4">
-                  {trips.map((trip, index) => (<div key={trip.name} className="rounded-xl border border-mist/60 p-4 flex flex-col sm:flex-row sm:items-center gap-4">
-                      <div className={`w-14 h-14 rounded-xl flex items-center justify-center ${index === 0 ? 'bg-forest text-cream' : 'bg-earth/15 text-earth'}`}><Icon name={index === 0 ? 'map' : 'compass'}/></div>
+              {role === "user" ? <div className="p-5 space-y-4">
+                  {trips.map((trip, index) => <div key={trip.name} className="rounded-xl border border-mist/60 p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+                      <div className={`w-14 h-14 rounded-xl flex items-center justify-center ${index === 0 ? "bg-forest text-cream" : "bg-earth/15 text-earth"}`}><Icon name={index === 0 ? "map" : "compass"} /></div>
                       <div className="flex-1">
                         <div className="flex justify-between gap-3">
                           <p className="font-semibold text-forest">{trip.name}</p>
@@ -860,15 +878,15 @@ export default function Traveller({ user, onExit = () => { } }) {
                         <p className="text-xs text-bark/50 mt-1">{trip.location}</p>
                         <div className="h-1.5 bg-cream-dark rounded-full mt-3 overflow-hidden"><div className="h-full bg-earth rounded-full" style={{ width: `${trip.progress}%` }}/></div>
                       </div>
-                    </div>))}
-                </div>) : (<div className="p-6">
+                    </div>)}
+                </div> : <div className="p-6">
                   <div className="h-56 flex items-end gap-3 border-b border-mist/60">
-                    {[38, 52, 45, 68, 61, 82, 74, 96, 78, 108, 92, 118].map((height, i) => (<div key={i} className="flex-1 flex items-end h-full group">
-                        <div className="w-full bg-forest/15 group-hover:bg-earth rounded-t-md transition-colors" style={{ height }}/>
-                      </div>))}
+                    {[38, 52, 45, 68, 61, 82, 74, 96, 78, 108, 92, 118].map((height, i) => <div key={i} className="flex-1 flex items-end h-full group">
+                        <div className="w-full bg-forest/15 group-hover:bg-earth rounded-t-md transition-colors" style={{ height }} />
+                      </div>)}
                   </div>
                   <div className="flex justify-between text-xs text-bark/40 mt-3"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div>
-                </div>)}
+                </div>}
             </section>
 
             <section className="bg-fog border border-mist/60 rounded-2xl overflow-hidden">
@@ -877,14 +895,14 @@ export default function Traveller({ user, onExit = () => { } }) {
                 <p className="text-xs text-bark/45 mt-1">Latest updates for your account</p>
               </div>
               <div className="divide-y divide-mist/40">
-                {activities.map((activity) => (<button key={activity.title} onClick={() => setDetailView(role === 'admin' ? `review:${activity.title}` : `record:${activity.title}`)} className="w-full text-left p-5 flex gap-3 hover:bg-cream-dark/50 transition-colors">
-                    <span className="w-9 h-9 flex-shrink-0 rounded-full bg-earth/10 text-earth flex items-center justify-center"><Icon name={activity.icon} className="w-4 h-4"/></span>
+                {activities.map((activity) => <button key={activity.title} onClick={() => setDetailView(role === "admin" ? `review:${activity.title}` : `record:${activity.title}`)} className="w-full text-left p-5 flex gap-3 hover:bg-cream-dark/50 transition-colors">
+                    <span className="w-9 h-9 flex-shrink-0 rounded-full bg-earth/10 text-earth flex items-center justify-center"><Icon name={activity.icon} className="w-4 h-4" /></span>
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-forest leading-snug">{activity.title}</span>
                       <span className="block text-xs text-bark/45 mt-1">{activity.meta}</span>
                       <span className="inline-block text-earth text-xs font-semibold mt-2">{activity.status}</span>
                     </span>
-                  </button>))}
+                  </button>)}
               </div>
             </section>
           </div>
@@ -892,23 +910,28 @@ export default function Traveller({ user, onExit = () => { } }) {
           <section className="mt-6 bg-forest text-cream rounded-2xl px-6 py-6 flex flex-col md:flex-row md:items-center justify-between gap-5 overflow-hidden relative">
             <div className="relative z-10">
               <p className="text-earth-light text-xs font-semibold uppercase tracking-widest mb-2">
-                {role === 'user' ? 'Travel smarter' : role === 'agency' ? 'Growth suggestion' : 'Operational insight'}
+                {role === "user" ? "Travel smarter" : role === "agency" ? "Growth suggestion" : "Operational insight"}
               </p>
               <h2 className="font-[var(--font-display)] text-2xl font-light">
-                {role === 'user' ? 'Build a personalized Bangladesh itinerary' : role === 'agency' ? 'Chattogram Division demand is rising' : 'Seven agencies are ready for verification'}
+                {role === "user" ? "Build a personalized Bangladesh itinerary" : role === "agency" ? "Chattogram Division demand is rising" : "Seven agencies are ready for verification"}
               </h2>
               <p className="text-cream/60 text-sm mt-2 max-w-2xl">
-                {role === 'user' ? 'Tell us your dates and interests, and we will suggest a route across the divisions.' : role === 'agency' ? 'Add a Kaptai Lake weekend experience to capture a 24% increase in searches.' : 'Review partner credentials to keep the marketplace trusted and up to date.'}
+                {role === "user" ? "Tell us your dates and interests, and we will suggest a route across the divisions." : role === "agency" ? "Add a Kaptai Lake weekend experience to capture a 24% increase in searches." : "Review partner credentials to keep the marketplace trusted and up to date."}
               </p>
             </div>
-            <button onClick={() => setDetailView(role === 'admin' ? 'review-queue' : role === 'agency' ? 'record:Chattogram Division opportunity' : 'record:Personalized Bangladesh itinerary')} className="relative z-10 flex-shrink-0 px-5 py-3 rounded-full bg-earth text-cream text-sm font-semibold hover:bg-earth-light transition-colors">
-              {role === 'user' ? 'Create itinerary' : role === 'agency' ? 'View opportunity' : 'Open review queue'}
+            <button onClick={() => setDetailView(role === "admin" ? "review-queue" : role === "agency" ? "record:Chattogram Division opportunity" : "record:Personalized Bangladesh itinerary")} className="relative z-10 flex-shrink-0 px-5 py-3 rounded-full bg-earth text-cream text-sm font-semibold hover:bg-earth-light transition-colors">
+              {role === "user" ? "Create itinerary" : role === "agency" ? "View opportunity" : "Open review queue"}
             </button>
             <span className="absolute -right-10 -bottom-20 w-56 h-56 rounded-full border border-cream/10"/>
             <span className="absolute right-16 -bottom-24 w-40 h-40 rounded-full border border-cream/10"/>
           </section>
-          </>) : (<WorkspacePage role={role} page={activeNav} onOpenDetail={setDetailView}/>)}
+
+          </> : (<WorkspacePage role={role} page={activeNav} onOpenDetail={setDetailView}/>)}
+        
         </div>
       </main>
-    </div>);
+    </div>;
 }
+export {
+  Dashboard as default
+};

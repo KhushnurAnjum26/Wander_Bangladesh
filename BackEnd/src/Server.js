@@ -2,6 +2,12 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 
+import "./Config/env.js"; // must be first: loads .env before anything reads process.env
+import dbModule from './Config/db.js';
+import createApp from "./App.js";
+import seedDemoIfEmpty from './Seed.js';
+
+
 import connectDB from './Config/Database.js';
 import errorHandler from './Middlewares/ErrorHandler.js';
 
@@ -40,3 +46,19 @@ const PORT = process.env.PORT || 5000;
 connectDB().then(() => {
   app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
 });
+
+// MongoDB connection lives in Config/db.js (owned by the DB teammate): default export or named connectDB.
+const connectDB = dbModule.default ?? dbModule.connectDB ?? dbModule.connectDb ?? dbModule.connect;
+if (typeof connectDB !== "function") {
+  throw new Error("Server.js: Config/db.js must export the connect function (default export or `connectDB`).");
+}
+
+try {
+  await connectDB();
+  if (process.env.SEED_DEMO !== "false" && !env.isProd) await seedDemoIfEmpty();
+  createApp().listen(env.port, () => console.log(`API listening on http://localhost:${env.port}`));
+} catch (err) {
+  console.error("Failed to start the server:", err?.message ?? err);
+  console.error("Is MongoDB running and is the connection string in .env correct?");
+  process.exit(1);
+}

@@ -1,10 +1,16 @@
-import * as S from './Booking.Service.js';
-import { sendSuccess } from '../../Utils/ApiResponse.js';
+import { sendResponse } from "../../Utils/ApiResponse.js";
+import * as service from "./Bookings.Service.js";
 
-const wrap = (fn) => (req, res, next) => fn(req, res).catch(next);
+export const list = async (req, res) => sendResponse(res, 200, await service.list(req.user._id, req.query.status));
+export const create = async (req, res) => sendResponse(res, 201, await service.create(req.user, req.body), "Journey created");
+export const get = async (req, res) => sendResponse(res, 200, await service.get(req.user._id, req.params.id));
+export const update = async (req, res) => sendResponse(res, 200, await service.update(req.user._id, req.params.id, req.body), "Journey updated");
+export const confirm = async (req, res) => sendResponse(res, 200, await service.confirm(req.user._id, req.params.id, req.body), "Booking confirmed");
+export const cancel = async (req, res) => sendResponse(res, 200, await service.cancel(req.user._id, req.params.id), "Journey cancelled");
+export const remove = async (req, res) => sendResponse(res, 200, await service.remove(req.user._id, req.params.id), "Journey deleted");
 
-export const create = wrap(async (req, res) => sendSuccess(res, await S.createBooking(req.body, req.user), 'Booked', 201));
-export const mine = wrap(async (req, res) => sendSuccess(res, await S.getMyBookings(req.user._id)));
-export const agency = wrap(async (req, res) => sendSuccess(res, await S.getAgencyBookings(req.user._id)));
-export const status = wrap(async (req, res) => sendSuccess(res, await S.updateStatus(req.params.id, req.body.status, req.user), 'Updated'));
-export const cancel = wrap(async (req, res) => sendSuccess(res, await S.cancelMine(req.params.id, req.user), 'Cancelled'));
+export const itinerary = async (req, res) => {
+  const { filename, text } = await service.itineraryText(req.user._id, req.params.id);
+  res.set({ "Content-Type": "text/plain; charset=utf-8", "Content-Disposition": `attachment; filename="${filename}"` });
+  res.send(text);
+};

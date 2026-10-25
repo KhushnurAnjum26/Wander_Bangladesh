@@ -1,12 +1,14 @@
-
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    proxy: { '/api': 'http://localhost:5000' },
-  },
+    // Forward API calls to the Express backend (see /server)
+    proxy: {
+      "/api": "http://localhost:5000"
+    }
+  }
 });
