@@ -180,11 +180,10 @@ function StatusPill({ status }) {
 
   return (
     <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-        positive
+      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${positive
           ? "bg-forest/10 text-forest"
           : "bg-earth/10 text-earth-dark"
-      }`}
+        }`}
     >
       {status}
     </span>
@@ -207,10 +206,10 @@ function Overview({ onNavigate }) {
 
   const metrics = stats
     ? [
-        { label: "Total revenue", value: `৳${stats.totalRevenue.toLocaleString()}`, note: `Commission earned: ৳${(stats.platformCommission || 0).toLocaleString()}`, trend: `${stats.pendingBookings} pending` },
-        { label: "Travelers", value: stats.travellers, note: `${stats.users} total users`, trend: "Live" },
-        { label: "Agencies", value: stats.agencies, note: `${stats.pendingAgencies} awaiting review`, trend: `${stats.packages} packages` },
-      ]
+      { label: "Total revenue", value: `৳${stats.totalRevenue.toLocaleString()}`, note: `Commission earned: ৳${(stats.platformCommission || 0).toLocaleString()}`, trend: `${stats.pendingBookings} pending` },
+      { label: "Travelers", value: stats.travellers, note: `${stats.users} total users`, trend: "Live" },
+      { label: "Agencies", value: stats.agencies, note: `${stats.pendingAgencies} awaiting review`, trend: `${stats.packages} packages` },
+    ]
     : adminContent.metrics;
 
   const months = stats?.monthlyRevenue || [];
@@ -425,11 +424,10 @@ function WorkspacePage({ page, onOpenDetail }) {
             <button
               key={item}
               onClick={() => setFilter(item)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold ${
-                filter === item
+              className={`px-4 py-2 rounded-full text-xs font-semibold ${filter === item
                   ? "bg-forest text-cream"
                   : "bg-cream-dark text-bark/50"
-              }`}
+                }`}
             >
               {item}
             </button>
@@ -474,17 +472,24 @@ function WorkspacePage({ page, onOpenDetail }) {
   );
 }
 
-export default function AdminDashboard({ user: initialUser, onExit = () => {}, onLogout = onExit }) {
+export default function AdminDashboard({ user: initialUser, onExit = () => { }, onLogout = onExit }) {
   const [user, setUser] = useState(initialUser);
   const displayName = user?.name || "Platform Admin";
   const initials = displayName.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  const [activeNav, setActiveNav] = useState("Overview");
+  // Remember the open tab in the URL: #/dashboard/Content
+  const [activeNav, setActiveNav] = useState(() => {
+    const tab = decodeURIComponent(window.location.hash.split('/')[2] || '');
+    return adminContent.nav.some((n) => n.label === tab) ? tab : "Overview";
+  });
+  useEffect(() => {
+    window.history.replaceState(null, '', `#/dashboard/${encodeURIComponent(activeNav)}`);
+  }, [activeNav]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState("");
 
   const [pendingCount, setPendingCount] = useState(0);
   const loadPending = () =>
-    api("/admin/agencies?status=pending&limit=1").then((d) => setPendingCount(d.total)).catch(() => {});
+    api("/admin/agencies?status=pending&limit=1").then((d) => setPendingCount(d.total)).catch(() => { });
   useEffect(() => { loadPending(); }, []);
 
   const navigate = (page) => {
@@ -504,11 +509,10 @@ export default function AdminDashboard({ user: initialUser, onExit = () => {}, o
       )}
 
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-forest-dark text-cream flex flex-col transition-transform duration-300 ${
-          sidebarOpen
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-forest-dark text-cream flex flex-col transition-transform duration-300 ${sidebarOpen
             ? "translate-x-0"
             : "-translate-x-full lg:translate-x-0"
-        }`}
+          }`}
       >
         <div className="h-20 px-6 flex items-center border-b border-cream/10">
           <button onClick={onExit} className="flex items-center gap-3 text-left">
@@ -531,11 +535,10 @@ export default function AdminDashboard({ user: initialUser, onExit = () => {}, o
             <button
               key={item.label}
               onClick={() => navigate(item.label)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
-                activeNav === item.label
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeNav === item.label
                   ? "bg-cream text-forest-dark"
                   : "text-cream/60 hover:bg-cream/5 hover:text-cream"
-              }`}
+                }`}
             >
               <span className="w-6 text-center text-lg">{item.icon}</span>
               {item.label}

@@ -1,5 +1,27 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../config/api';
+import Modal from '../../components/DivisionShared/Modal';
+import DivisionEditor from './DivisionEditor';
+
+// Download a CSV from the admin API (needs the login token, so a plain link won't work)
+async function downloadCsv(path, fallbackName) {
+  try {
+    const res = await fetch(`/api${path}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'Download failed');
+    const name = res.headers.get('Content-Disposition')?.match(/filename="(.+?)"/)?.[1] || fallbackName;
+    const url = URL.createObjectURL(await res.blob());
+    const a = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    alert(e.message);
+  }
+}
+const CsvButton = ({ onClick }) => (
+  <button onClick={onClick} className="px-4 py-2 rounded-full border border-mist text-xs font-semibold text-bark/70 hover:border-forest hover:text-forest">
+    ⬇ Download CSV
+  </button>
+);
 
 // ───────── shared bits ─────────
 const Box = ({ children }) => (
@@ -155,6 +177,8 @@ export function LiveBookings() {
   const [status, setStatus] = useState('');
   const { rows, loading, error, reload } = useList(`/admin/bookings?status=${status}&limit=50`, [status]);
 
+  const [viewing, setViewing] = useState(null); // booking id shown in the details popup
+
   const setBookingStatus = async (id, newStatus) => {
     await api(`/admin/bookings/${id}/status`, { method: 'PATCH', body: { status: newStatus } });
     reload();
@@ -162,30 +186,35 @@ export function LiveBookings() {
 
   return (
     <Box>
-      <div className="px-6 py-4 border-b border-mist/50">
+      <div className="px-6 py-4 border-b border-mist/50 flex flex-wrap gap-3 items-center justify-between">
         <Chips value={status} onChange={setStatus} options={[
           { label: 'All', value: '' }, { label: 'Pending', value: 'pending' }, { label: 'Confirmed', value: 'confirmed' },
           { label: 'Completed', value: 'completed' }, { label: 'Cancelled', value: 'cancelled' },
         ]} />
+        <CsvButton onClick={() => downloadCsv(`/admin/export/bookings?status=${status}`, 'bookings.csv')} />
       </div>
+      <BookingDetails id={viewing} onClose={() => setViewing(null)} onChanged={reload} />
       {loading ? <Msg>Loading…</Msg> : error ? <Msg>{error}</Msg> : rows.length === 0 ? <Msg>No bookings yet</Msg> : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[820px]">
-            <thead><tr><Th>Package</Th><Th>Traveller</Th><Th>Agency</Th><Th>Travel date</Th><Th>Total</Th><Th>Payment</Th><Th right>Status</Th></tr></thead>
+            <thead><tr><Th>Package</Th><Th>Traveller</Th><Th>Agency</Th><Th>Travel date</Th><Th>Total</Th><Th>Payment</Th><Th>Status</Th><Th right></Th></tr></thead>
             <tbody>
               {rows.map((b) => (
                 <tr key={b._id} className="border-t border-mist/40">
-                  <td className="pl-6 py-3 font-medium text-forest">{b.package?.title || '—'}<span className="block text-xs text-bark/40">{b.people} people</span></td>
+                  <td className="pl-6 py-3 font-medium text-forest">{b.package?.title || b.title || '—'}<span className="block text-xs text-bark/40">{b.people} people</span></td>
                   <td>{b.user?.name || '—'}</td>
                   <td>{b.agency?.name || '—'}</td>
                   <td>{date(b.travelDate)}</td>
                   <td>{taka(b.totalPrice)}</td>
                   <td><Pill tone={toneFor(b.paymentStatus)}>{b.paymentStatus}</Pill></td>
-                  <td className="text-right pr-6">
+                  <td>
                     <select value={b.status} onChange={(e) => setBookingStatus(b._id, e.target.value)}
                       className="border border-mist rounded-full px-3 py-1 text-xs bg-cream">
                       {['pending', 'confirmed', 'completed', 'cancelled'].map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
+                  </td>
+                  <td className="text-right pr-6">
+                    <button onClick={() => setViewing(b._id)} className="text-xs font-semibold text-earth">View</button>
                   </td>
                 </tr>
               ))}
@@ -194,6 +223,89 @@ export function LiveBookings() {
         </div>
       )}
     </Box>
+  );
+}
+
+// ───────── BOOKING DETAILS POPUP ─────────
+function BookingDetails({ id, onClose, onChanged }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!id) return;
+    setData(null); setError('');
+    api(`/admin/bookings/${id}`).then(setData).catch((e) => setError(e.message));
+  }, [id]);
+
+  const setStatus = async (status) => {
+    await api(`/admin/bookings/${id}/status`, { method: 'PATCH', body: { status } });
+    setData((d) => ({ ...d, booking: { ...d.booking, status } }));
+    onChanged?.();
+  };
+
+  const b = data?.booking;
+  const Row = ({ label, children }) => (
+    <div className="flex justify-between gap-4 py-2 border-b border-mist/40 last:border-0 text-sm">
+      <span className="text-bark/50">{label}</span><span className="text-right font-medium text-forest">{children ?? '—'}</span>
+    </div>
+  );
+
+  return (
+    <Modal isOpen={!!id} onClose={onClose}>
+      <div className="p-6 md:p-8">
+        {error ? <p className="text-red-700">{error}</p> : !b ? <p className="text-bark/50">Loading…</p> : (
+          <>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-earth">Booking {b.reference || ''}</p>
+            <h3 className="font-[var(--font-display)] text-2xl font-semibold text-forest mt-1">{b.package?.title || b.title}</h3>
+            <div className="flex flex-wrap gap-2 mt-3">
+              <Pill tone={toneFor(b.status)}>{b.status}</Pill>
+              <Pill tone={toneFor(b.paymentStatus)}>{b.paymentStatus}</Pill>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6 mt-6">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-bark/40 mb-1">Traveller</p>
+                <Row label="Name">{b.user?.name}</Row>
+                <Row label="Email">{b.user?.email}</Row>
+                <Row label="Phone">{b.user?.phone || '—'}</Row>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-bark/40 mb-1">Trip</p>
+                <Row label="Agency">{b.agency?.name || b.partnerName}</Row>
+                <Row label="Division"><span className="capitalize">{b.package?.division || b.divisions?.[0]}</span></Row>
+                <Row label="Dates">{date(b.travelDate)}{b.endDate && b.endDate !== b.startDate ? ` → ${date(b.endDate)}` : ''}</Row>
+                <Row label="Travellers">{b.people}</Row>
+                <Row label="Total">{taka(b.totalPrice)}</Row>
+                <Row label="Booked on">{date(b.createdAt)}</Row>
+              </div>
+            </div>
+
+            <p className="text-xs font-semibold uppercase tracking-wider text-bark/40 mt-6 mb-2">Payment history</p>
+            {data.payments.length === 0 ? <p className="text-sm text-bark/50">No payment attempts yet.</p> : (
+              <div className="rounded-xl border border-mist/60 overflow-hidden">
+                {data.payments.map((p) => (
+                  <div key={p._id} className="px-4 py-2.5 flex items-center justify-between gap-3 text-sm border-b border-mist/40 last:border-0">
+                    <span className="font-mono text-xs text-bark/60 truncate">{p.transactionId}</span>
+                    <span className="text-bark/60">{p.method || '—'} · {date(p.createdAt)}</span>
+                    <span className="font-semibold">{taka(p.amount)}</span>
+                    <Pill tone={toneFor(p.status)}>{p.status}</Pill>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2 mt-6">
+              {['confirmed', 'completed', 'cancelled'].filter((s) => s !== b.status).map((s) => (
+                <button key={s} onClick={() => setStatus(s)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold capitalize ${s === 'cancelled' ? 'border border-red-200 text-red-700' : 'bg-forest text-cream'}`}>
+                  Mark {s}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </Modal>
   );
 }
 
@@ -231,12 +343,13 @@ export function LivePayments() {
       </div>
       <AgencyEarnings />
       <Box>
-        <div className="px-6 py-4 border-b border-mist/50">
+        <div className="px-6 py-4 border-b border-mist/50 flex flex-wrap gap-3 items-center justify-between">
           <Chips value={status} onChange={setStatus} options={[
             { label: 'All', value: '' }, { label: 'Success', value: 'success' },
             { label: 'Initiated', value: 'initiated' }, { label: 'Failed', value: 'failed' },
             { label: 'Refunded', value: 'refunded' },
           ]} />
+          <CsvButton onClick={() => downloadCsv(`/admin/export/payments?status=${status}`, 'payments.csv')} />
         </div>
         {loading ? <Msg>Loading…</Msg> : error ? <Msg>{error}</Msg> : rows.length === 0 ? <Msg>No payments yet — they appear once the Payments module is built</Msg> : (
           <div className="overflow-x-auto">
@@ -308,7 +421,7 @@ export function LiveContent() {
       <Chips value={tab} onChange={setTab} options={[
         { label: 'Packages', value: 'packages' }, { label: 'Divisions', value: 'divisions' }, { label: 'Reviews', value: 'reviews' },
       ]} />
-      {tab === 'packages' ? <PackagesPanel /> : tab === 'divisions' ? <DivisionsPanel /> : <ReviewsPanel />}
+      {tab === 'packages' ? <PackagesPanel /> : tab === 'divisions' ? <DivisionEditor /> : <ReviewsPanel />}
     </div>
   );
 }
@@ -347,53 +460,6 @@ function PackagesPanel() {
           </table>
         </div>
       )}
-    </Box>
-  );
-}
-
-function DivisionsPanel() {
-  const { rows, loading, error, reload } = useList('/divisions', []);
-  const [editing, setEditing] = useState(null); // division id
-  const [form, setForm] = useState({ name: '', description: '' });
-
-  const startEdit = (d) => { setEditing(d.id); setForm({ name: d.name || '', description: d.description || '' }); };
-  const save = async () => {
-    await api(`/divisions/${editing}`, { method: 'PUT', body: form });
-    setEditing(null);
-    reload();
-  };
-
-  if (loading) return <Box><Msg>Loading…</Msg></Box>;
-  if (error) return <Box><Msg>{error}</Msg></Box>;
-  if (rows.length === 0) return <Box><Msg>No divisions in the database — run SeedDivisions.js</Msg></Box>;
-
-  return (
-    <Box>
-      {rows.map((d) => (
-        <div key={d.id} className="px-6 py-4 border-b border-mist/40 last:border-0">
-          {editing === d.id ? (
-            <div className="space-y-3">
-              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full border border-mist rounded-lg px-3 py-2 text-sm bg-cream" />
-              <textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
-                className="w-full border border-mist rounded-lg px-3 py-2 text-sm bg-cream" />
-              <div className="space-x-2">
-                <button onClick={save} className="px-4 py-2 rounded-full bg-forest text-cream text-xs font-semibold">Save</button>
-                <button onClick={() => setEditing(null)} className="px-4 py-2 rounded-full border border-mist text-xs font-semibold">Cancel</button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <p className="font-semibold text-forest">{d.name}</p>
-                <p className="text-xs text-bark/50 mt-1 line-clamp-2">{d.description || 'No description'}</p>
-                <p className="text-xs text-bark/40 mt-1">{d.touristSpots?.length || 0} tourist spots</p>
-              </div>
-              <button onClick={() => startEdit(d)} className="text-xs font-semibold text-earth flex-shrink-0">Edit</button>
-            </div>
-          )}
-        </div>
-      ))}
     </Box>
   );
 }

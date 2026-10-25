@@ -10,11 +10,42 @@ import Traveller from './Pages/Dashboards/Traveller';
 import Login from './Pages/Auth/Login';
 import Register from './Pages/Auth/Register';
 
+
+
 function App() {
-  const [page, setPage] = useState('home');
-  const [selectedDivision, setSelectedDivision] = useState('dhaka');
+  // Page lives in the URL hash, e.g.  #/divisions   #/division/khulna   #/dashboard/Content
+  const readHash = () => {
+    const [first, second] = window.location.hash.replace(/^#\/?/, '').split('/');
+    if (first === 'division') return { page: 'detail', division: second || 'dhaka' };
+    return { page: first || 'home', division: null };
+  };
+
+  // These must come BEFORE the effects below that use them
+  const [page, setPage] = useState(() => readHash().page);
+  const [selectedDivision, setSelectedDivision] = useState(() => readHash().division || 'dhaka');
   const [currentUser, setCurrentUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
+
+  // Whenever the page changes, write it into the URL
+  useEffect(() => {
+    const hash = page === 'home' ? '' : page === 'detail' ? `#/division/${selectedDivision}` : `#/${page}`;
+    const current = window.location.hash;
+    // keep extra parts like #/dashboard/Content (the admin tab) when the page itself didn't change
+    if (hash ? !current.startsWith(hash) : current) {
+      window.history.pushState(null, '', hash || window.location.pathname);
+    }
+  }, [page, selectedDivision]);
+
+  // Browser Back / Forward buttons
+  useEffect(() => {
+    const onPop = () => {
+      const { page: p, division } = readHash();
+      if (division) setSelectedDivision(division);
+      setPage(p);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   // Stay logged in after page refresh
   useEffect(() => {

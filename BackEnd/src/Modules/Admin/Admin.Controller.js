@@ -40,3 +40,16 @@ export const resolve = wrap(async (req, res) => sendSuccess(res, await S.resolve
 // Reviews
 export const reviews = wrap(async (req, res) => sendSuccess(res, await S.getReviews(req.query)));
 export const removeReview = wrap(async (req, res) => { await S.deleteReview(req.params.id); sendSuccess(res, null, 'Review deleted'); });
+
+// Booking details
+export const bookingDetails = wrap(async (req, res) => sendSuccess(res, await S.getBookingDetails(req.params.id)));
+
+// CSV downloads
+const sendCsv = (res, name, csv) => {
+  const date = new Date().toISOString().slice(0, 10);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${name}-${date}.csv"`);
+  res.send(csv);
+};
+export const exportBookings = wrap(async (req, res) => sendCsv(res, 'bookings', await S.exportBookingsCsv(req.query)));
+export const exportPayments = wrap(async (req, res) => sendCsv(res, 'payments', await S.exportPaymentsCsv(req.query)));

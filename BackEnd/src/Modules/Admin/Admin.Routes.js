@@ -31,10 +31,15 @@ router.delete('/packages/:id', C.removePkg);
 // Bookings
 router.get('/bookings', C.bookings);              // ?status=pending&paymentStatus=paid
 router.patch('/bookings/:id/status', C.bookingStatus); // body: { status }
+router.get('/bookings/:id', C.bookingDetails);          // booking + traveller + package + agency + payments
 
 // Payments
 router.get('/payments', C.payments);              // ?status=success
 router.post('/payments/:id/refund', C.refund);    // body: { note, manual: true|false }
+
+// CSV downloads (same filters as the lists)
+router.get('/export/bookings', C.exportBookings);   // ?status=&paymentStatus=
+router.get('/export/payments', C.exportPayments);   // ?status=
 
 // Reports
 router.get('/reports', C.reports);                // ?status=open

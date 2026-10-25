@@ -274,3 +274,46 @@ export const deleteReview = async (id) => {
   const [agg] = await Review.aggregate([{ $match: { package: review.package } }, { $group: { _id: null, avg: { $avg: '$rating' } } }]);
   await Package.findByIdAndUpdate(review.package, { rating: agg ? +agg.avg.toFixed(1) : 0 });
 };
+
+// ───────── BOOKING DETAILS ─────────
+export const getBookingDetails = async (id) => {
+  const booking = await Booking.findById(id)
+    .populate('user', 'name email phone')
+    .populate('agency', 'name email')
+    .populate('package', 'title division durationDays price');
+  if (!booking) throw new ApiError(404, 'Booking not found');
+  const payments = await Payment.find({ booking: id }).sort('-createdAt');
+  return { booking, payments };
+};
+
+// ───────── CSV EXPORT ─────────
+const csvCell = (v) => {
+  if (v === null || v === undefined) return '';
+  const s = v instanceof Date ? v.toISOString().slice(0, 10) : String(v);
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+// ﻿ = BOM so Excel reads ৳ and Bangla text correctly
+const toCsv = (header, rows) => '﻿' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
+
+export const exportBookingsCsv = async (q = {}) => {
+  const filter = {};
+  if (q.status) filter.status = q.status;
+  if (q.paymentStatus) filter.paymentStatus = q.paymentStatus;
+  const list = await Booking.find(filter)
+    .populate('user', 'name email').populate('agency', 'name').populate('package', 'title division')
+    .sort('-createdAt');
+  return toCsv(
+    ['Reference', 'Booked on', 'Traveller', 'Traveller email', 'Package', 'Division', 'Agency', 'Travel date', 'People', 'Total (BDT)', 'Status', 'Payment'],
+    list.map((b) => [b.reference, b.createdAt, b.user?.name, b.user?.email, b.package?.title || b.title, b.package?.division,
+      b.agency?.name || b.partnerName, b.travelDate, b.people, b.totalPrice, b.status, b.paymentStatus])
+  );
+};
+
+export const exportPaymentsCsv = async (q = {}) => {
+  const filter = q.status ? { status: q.status } : {};
+  const list = await Payment.find(filter).populate('user', 'name email').sort('-createdAt');
+  return toCsv(
+    ['Transaction ID', 'Date', 'Traveller', 'Email', 'Method', 'Amount (BDT)', 'Status', 'Refunded on', 'Refund note'],
+    list.map((p) => [p.transactionId, p.createdAt, p.user?.name, p.user?.email, p.method, p.amount, p.status, p.refundedAt, p.refundNote])
+  );
+};
