@@ -64,13 +64,14 @@ function App() {
         return <Traveller user={currentUser} onExit={() => navigate('home')} onLogout={handleLogout} />;
 
       case 'agency':
+        if (currentUser.isApproved) {
+          return <Agency user={currentUser} onExit={() => navigate('home')} onLogout={handleLogout} />;
+        }
         return (
           <div className="min-h-screen bg-[#f5ede0] p-8 text-center">
             <h2 className="text-2xl font-semibold">Agency Dashboard</h2>
             <p className="mt-3">Welcome, {currentUser.name}.</p>
-            {!currentUser.isApproved && (
-              <p className="mt-3 text-amber-700">Your agency is waiting for admin approval.</p>
-            )}
+            <p className="mt-3 text-amber-700">Your agency is waiting for admin approval.</p>
             <div className="mt-5 space-x-3">
               <button onClick={() => navigate('home')} className="rounded-lg bg-[#1e3d28] px-5 py-3 text-white">
                 Back to Home
@@ -81,7 +82,6 @@ function App() {
             </div>
           </div>
         );
-
       default:
         return (
           <div className="p-8 text-center">

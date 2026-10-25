@@ -1,19 +1,18 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { api } from '../../config/api';
 
 /* ---------------------------------------------------------------------------
    Agency dashboard (agency-only version of Dashboard.jsx)
-   Props: onExit – called when the agency leaves the portal
+   Props: user     – the logged-in agency (from /auth/me)
+          onExit   – called when the agency goes back to the home page
+          onLogout – called when the agency logs out
+   Live data comes from /api/agency/... (overview, bookings, customers,
+   payments, search, analytics, notifications, messages).
+   Experiences, Create experience, Cash out, Payment methods and Support are
+   still design-only (no agency endpoint for them yet).
 --------------------------------------------------------------------------- */
 
 /* ------------------------------ Static data ------------------------------ */
-
-const PROFILE = {
-  eyebrow: 'Agency workspace',
-  title: 'Good morning, Farhan',
-  description: 'Your experiences are inspiring more travel this month.',
-  person: 'Bengal Trails',
-  initials: 'BT',
-};
 
 const NAV = [
   { label: 'Overview', icon: 'home' },
@@ -25,30 +24,6 @@ const NAV = [
   { label: 'Analytics', icon: 'chart' },
 ];
 
-const METRICS = [
-  { label: 'Monthly revenue', value: '৳8.4M', note: 'vs. ৳6.9M last month', trend: '+21.7%', icon: 'chart' },
-  { label: 'Active bookings', value: '38', note: '12 arriving this week', trend: '+8.4%', icon: 'calendar' },
-  { label: 'Guest satisfaction', value: '4.9', note: 'From 184 verified reviews', trend: '+0.2', icon: 'heart' },
-];
-
-const ACTIVITIES = [
-  { title: 'New booking from Camille N.', meta: 'Tea & Hills · 4 guests', status: 'New', icon: 'calendar' },
-  { title: 'Payment released', meta: 'Booking BD-2048 · ৳640,000', status: 'Paid', icon: 'check' },
-  { title: 'New five-star review', meta: 'Sundarbans Wildlife Cruise · 38m ago', status: 'View', icon: 'heart' },
-];
-
-const BOOKINGS = [
-  { primary: 'BD-2841 · Camille N.', secondary: 'Tea & Hills Signature Tour', detail: '4 guests · 18–24 Jun', status: 'Confirmed' },
-  { primary: 'BD-2839 · Liam A.', secondary: 'Sundarbans Wildlife Cruise', detail: '2 guests · 21 Jun', status: 'Pending' },
-  { primary: 'BD-2834 · Sofia M.', secondary: 'Ratargul Forest Experience', detail: '3 guests · 26–28 Jun', status: 'Paid' },
-  { primary: 'BD-2828 · Noah K.', secondary: 'Old Dhaka Food & Culture', detail: '6 guests · 29 Jun', status: 'Confirmed' },
-];
-
-const CUSTOMERS = [
-  { primary: 'Camille Niyonzima', secondary: 'camille@example.com', detail: '3 bookings · ৳1.8M lifetime value', status: 'Returning' },
-  { primary: 'Liam Anderson', secondary: 'liam@example.com', detail: '1 booking · United Kingdom', status: 'New' },
-  { primary: 'Sofia Martinez', secondary: 'sofia@example.com', detail: '2 bookings · Spain', status: 'Returning' },
-];
 
 const EXPERIENCES = [
   { title: 'Tea & Hills Signature', meta: '7 days · From ৳1.2M', icon: 'map', badge: 'Live' },
@@ -57,29 +32,6 @@ const EXPERIENCES = [
   { title: 'Kaptai Lake Weekend', meta: '3 days · Pricing incomplete', icon: 'plus', badge: 'In progress' },
 ];
 
-const TRANSACTIONS = [
-  ['Hills & Coast', '+ ৳1,280,000', 'Today · Booking BD-2841', 'Completed'],
-  ['Sundarbans Safari', '+ ৳420,000', 'Yesterday · Booking BD-2839', 'Completed'],
-  ['Bank cashout', '- ৳2,000,000', '12 Jun · Transfer 8872', 'Processing'],
-];
-
-const MESSAGES = [
-  { name: 'Camille N.', subject: 'Question about airport pickup', time: '10:24', unread: true },
-  { name: 'Liam A.', subject: 'Dietary requirements for safari', time: 'Yesterday', unread: false },
-  { name: 'Explore Bangladesh Support', subject: 'Monthly partner update', time: 'Mon', unread: false },
-];
-
-const ANALYTICS_STATS = [
-  ['Page views', '48.2K', '+18.4%'],
-  ['Conversion', '7.4%', '+1.2%'],
-  ['Avg. booking', '৳721K', '+9.8%'],
-  ['Repeat guests', '32%', '+4.1%'],
-];
-
-const OVERVIEW_BARS = [38, 52, 45, 68, 61, 82, 74, 96, 78, 108, 92, 118];
-const ANALYTICS_BARS = [42, 58, 51, 76, 68, 96, 82, 118, 102, 142, 126, 158];
-
-const POSITIVE_STATUS = ['Confirmed', 'Paid', 'Active', 'Live', 'Returning'];
 
 const FORM_PAGES = {
   'create-experience': {
@@ -89,14 +41,6 @@ const FORM_PAGES = {
     fields: [['Experience name', 'e.g. Kaptai Lake Wellness Weekend'], ['Division', 'Select a division'], ['Duration', 'Number of days'], ['Base price', 'Price per traveler in BDT']],
     action: 'Continue to itinerary',
     wideLast: false,
-  },
-  'compose-message': {
-    eyebrow: 'New conversation',
-    title: 'Compose a message',
-    description: 'Contact a traveler or the Explore Bangladesh support team.',
-    fields: [['Recipient', 'Search by name or booking'], ['Related booking', 'Optional reference'], ['Subject', 'Enter message subject'], ['Message', 'Write your message']],
-    action: 'Send message',
-    wideLast: true,
   },
   'add-payment-method': {
     eyebrow: 'Secure payments',
@@ -116,6 +60,7 @@ const FORM_PAGES = {
   },
 };
 
+
 const SUCCESS_MESSAGES = {
   cashout: ['Transfer submitted', 'Your cashout is being processed and should arrive within two business days.'],
   message: ['Message sent', 'Your message was delivered successfully.'],
@@ -126,27 +71,82 @@ const SUCCESS_MESSAGES = {
   support: ['Request received', 'Support will respond in your message center shortly.'],
 };
 
+
 const DETAIL_TITLES = {
   cashout: 'Cash out',
   'payment-methods': 'Payment methods',
-  'payment-detail': 'Payment details',
   'transaction-history': 'Transactions',
   'create-experience': 'Create experience',
-  'compose-message': 'New message',
   'add-payment-method': 'Add payment method',
   support: 'Support',
   'global-search': 'Search',
   notifications: 'Notifications',
+  booking: 'Booking details',
+  customer: 'Customer',
+  payment: 'Payment details',
+  'compose-message': 'New message',
 };
+
+const POSITIVE_STATUS = ['Confirmed', 'Paid', 'Active', 'Live', 'Returning', 'Completed', 'Success'];
+
+const NOTIFICATION_ICONS = { booking: 'calendar', payment: 'check', message: 'message', review: 'heart', system: 'bell' };
+const NOTIFICATION_PAGES = { booking: 'Bookings', payment: 'Payments', message: 'Messages' };
+const BOOKING_FILTERS = { All: '', Pending: 'pending', Confirmed: 'confirmed', Completed: 'completed', Cancelled: 'cancelled' };
+const PAYMENT_FILTERS = { All: '', Success: 'success', Initiated: 'initiated', Failed: 'failed', Refunded: 'refunded' };
 
 /* ------------------------------ Small helpers ----------------------------- */
 
-const getInitials = (name) => name.split(' ').map((part) => part[0]).slice(0, 2).join('');
+const money = (n) => `৳${Number(n || 0).toLocaleString('en-US')}`;
+const capital = (text = '') => text.charAt(0).toUpperCase() + text.slice(1);
+const bookingCode = (id) => `BD-${String(id).slice(-5).toUpperCase()}`;
+const trend = (n) => (typeof n === 'number' ? `${n > 0 ? '+' : ''}${n}%` : null);
+const getInitials = (name = '') => name.split(' ').filter(Boolean).map((part) => part[0]).slice(0, 2).join('').toUpperCase() || 'A';
+
+const fmtDate = (value) =>
+  value ? new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+
+const fmtTime = (value) => {
+  const date = new Date(value);
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+    : fmtDate(value);
+};
+
+const greeting = () => {
+  const hour = new Date().getHours();
+  return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+};
 
 const getDetailTitle = (detail) => {
-  if (DETAIL_TITLES[detail]) return DETAIL_TITLES[detail];
-  return detail.startsWith('success:') ? 'Complete' : 'Open details';
+  const [kind] = detail.split(':');
+  if (DETAIL_TITLES[kind]) return DETAIL_TITLES[kind];
+  return kind === 'success' ? 'Complete' : 'Open details';
 };
+
+// loads GET /api<path>. Pass null to skip. reload() fetches again.
+function useApi(path) {
+  const [tick, setTick] = useState(0);
+  const key = `${path}|${tick}`;
+  const [result, setResult] = useState({ key: null, data: null, error: '' });
+
+  useEffect(() => {
+    if (!path) return undefined;
+    let cancelled = false;
+    api(path)
+      .then((data) => { if (!cancelled) setResult({ key, data, error: '' }); })
+      .catch((err) => { if (!cancelled) setResult({ key, data: null, error: err.message }); });
+    return () => { cancelled = true; };
+  }, [path, key]);
+
+  const reload = useCallback(() => setTick((t) => t + 1), []);
+  const settled = result.key === key;
+  return {
+    data: result.data,
+    error: settled ? result.error : '',
+    loading: Boolean(path) && !settled,
+    reload,
+  };
+}
 
 const ICON_PATHS = {
   home: <><path d="M3 10.5 12 3l9 7.5" /><path d="M5.5 9.5V21h13V9.5M9 21v-7h6v7" /></>,
@@ -194,12 +194,13 @@ function BackButton({ onClick, label }) {
   );
 }
 
-function BarChart({ bars, heightClass }) {
+function BarChart({ bars, labels = [], heightClass }) {
+  const max = Math.max(...bars, 1);
   return (
     <div className={`${heightClass} flex items-end gap-3 border-b border-mist/60`}>
-      {bars.map((height, index) => (
-        <div key={index} className="flex-1 h-full flex items-end group">
-          <div className="w-full bg-forest/20 group-hover:bg-earth rounded-t-lg transition-colors" style={{ height }} />
+      {bars.map((value, index) => (
+        <div key={index} title={`${labels[index] ?? ''} ${value}`.trim()} className="flex-1 h-full flex items-end group">
+          <div className="w-full bg-forest/20 group-hover:bg-earth rounded-t-lg transition-colors" style={{ height: `${Math.max((value / max) * 100, 2)}%` }} />
         </div>
       ))}
     </div>
@@ -222,17 +223,59 @@ function FilterTabs({ items, active, onChange, inactiveClass }) {
   );
 }
 
+
+function Notice({ loading, error, empty, emptyText = 'Nothing here yet.' }) {
+  if (loading) return <p className="p-6 text-sm text-bark/45">Loading…</p>;
+  if (error) return <p className="p-6 text-sm text-red-700">{error}</p>;
+  if (empty) return <p className="p-6 text-sm text-bark/45">{emptyText}</p>;
+  return null;
+}
+
+function Pager({ page, totalPages, onChange }) {
+  if (!totalPages || totalPages <= 1) return null;
+  return (
+    <div className="p-4 flex items-center justify-between text-xs text-bark/50 border-t border-mist/40">
+      <button disabled={page <= 1} onClick={() => onChange(page - 1)} className="px-4 py-2 rounded-full border border-mist/70 disabled:opacity-40">Previous</button>
+      <span>Page {page} of {totalPages}</span>
+      <button disabled={page >= totalPages} onClick={() => onChange(page + 1)} className="px-4 py-2 rounded-full border border-mist/70 disabled:opacity-40">Next</button>
+    </div>
+  );
+}
+
 /* ----------------------------- Workspace pages ---------------------------- */
 
+function PaymentRow({ payment, onClick }) {
+  const title = payment.booking?.package?.title || 'Payment';
+  const sign = payment.status === 'refunded' ? '-' : payment.status === 'success' ? '+' : '';
+  return (
+    <button onClick={onClick} className="w-full text-left px-6 py-5 border-b border-mist/40 last:border-0 flex items-center gap-4 hover:bg-cream-dark/40">
+      <span className="w-10 h-10 rounded-full bg-forest/10 text-forest flex items-center justify-center"><Icon name="briefcase" className="w-4 h-4" /></span>
+      <span className="flex-1 min-w-0">
+        <span className="block font-semibold text-forest">{title}</span>
+        <span className="block text-xs text-bark/45 mt-1">{fmtDate(payment.createdAt)} · {payment.transactionId}</span>
+      </span>
+      <span className="text-right">
+        <span className="block font-semibold text-forest">{sign} {money(payment.amount)}</span>
+        <span className="block text-xs text-bark/40 mt-1">{capital(payment.status)}</span>
+      </span>
+    </button>
+  );
+}
+
 function PaymentsPage({ onOpenDetail }) {
+  const summary = useApi('/agency/payments/summary');
+  const recent = useApi('/agency/payments?limit=5');
+  const s = summary.data;
+  const items = recent.data?.items || [];
+
   return (
     <div className="space-y-6">
       <section className="bg-forest text-cream rounded-2xl p-6 md:p-8 relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <p className="text-earth-light text-xs font-semibold uppercase tracking-widest mb-3">Available balance</p>
-            <p className="font-[var(--font-display)] text-4xl md:text-5xl font-semibold">৳6.42M</p>
-            <p className="text-cream/50 text-sm mt-3">৳840,000 pending clearance</p>
+            <p className="text-earth-light text-xs font-semibold uppercase tracking-widest mb-3">Total earnings</p>
+            <p className="font-[var(--font-display)] text-4xl md:text-5xl font-semibold">{s ? money(s.totalEarnings) : '…'}</p>
+            <p className="text-cream/50 text-sm mt-3">{s ? `${money(s.pendingAmount)} pending clearance` : summary.error}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <button onClick={() => onOpenDetail('cashout')} className="px-5 py-3 rounded-full bg-earth text-cream text-sm font-semibold">Cash out</button>
@@ -247,22 +290,13 @@ function PaymentsPage({ onOpenDetail }) {
           <div className="p-5 border-b border-mist/50 flex items-center justify-between">
             <div>
               <h2 className="font-[var(--font-display)] text-xl font-semibold text-forest">Recent transactions</h2>
-              <p className="text-xs text-bark/45 mt-1">Payments, refunds, and transfers</p>
+              <p className="text-xs text-bark/45 mt-1">Payments for your bookings</p>
             </div>
             <button onClick={() => onOpenDetail('transaction-history')} className="text-earth text-xs font-semibold">View all</button>
           </div>
-          {TRANSACTIONS.map(([name, amount, meta, status]) => (
-            <button key={name} onClick={() => onOpenDetail('payment-detail')} className="w-full text-left px-6 py-5 border-b border-mist/40 last:border-0 flex items-center gap-4 hover:bg-cream-dark/40">
-              <span className="w-10 h-10 rounded-full bg-forest/10 text-forest flex items-center justify-center"><Icon name="briefcase" className="w-4 h-4" /></span>
-              <span className="flex-1 min-w-0">
-                <span className="block font-semibold text-forest">{name}</span>
-                <span className="block text-xs text-bark/45 mt-1">{meta}</span>
-              </span>
-              <span className="text-right">
-                <span className="block font-semibold text-forest">{amount}</span>
-                <span className="block text-xs text-bark/40 mt-1">{status}</span>
-              </span>
-            </button>
+          <Notice loading={recent.loading && !recent.data} error={recent.error} empty={!recent.loading && !items.length} emptyText="No payments yet." />
+          {items.map((payment) => (
+            <PaymentRow key={payment._id} payment={payment} onClick={() => onOpenDetail(`payment:${payment._id}`)} />
           ))}
         </section>
 
@@ -280,8 +314,44 @@ function PaymentsPage({ onOpenDetail }) {
 }
 
 function MessagesPage({ onOpenDetail }) {
-  const [selectedMessage, setSelectedMessage] = useState(0);
-  const selected = MESSAGES[selectedMessage];
+  const conversations = useApi('/agency/messages/conversations');
+  const [selectedId, setSelectedId] = useState(null);
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
+
+  const list = conversations.data || [];
+  const activeId = selectedId || list[0]?._id || null;
+  const selected = list.find((c) => c._id === activeId);
+  const thread = useApi(activeId ? `/agency/messages/conversations/${activeId}` : null);
+  const messages = thread.data?.items || [];
+  const unread = list.reduce((sum, c) => sum + c.unreadCount, 0);
+  const reloadConversations = conversations.reload;
+  const hasUnread = Boolean(selected?.unreadCount);
+
+  // opening a chat marks the other person's messages as read
+  useEffect(() => {
+    if (!activeId || !hasUnread) return;
+    api(`/agency/messages/conversations/${activeId}/read`, { method: 'PATCH' })
+      .then(reloadConversations)
+      .catch(() => {});
+  }, [activeId, hasUnread, reloadConversations]);
+
+  const send = async (e) => {
+    e.preventDefault();
+    if (!text.trim() || !activeId) return;
+    setSending(true); setSendError('');
+    try {
+      await api('/agency/messages/send', { method: 'POST', body: { conversationId: activeId, text } });
+      setText('');
+      thread.reload();
+      conversations.reload();
+    } catch (err) {
+      setSendError(err.message);
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <section className="bg-fog border border-mist/60 rounded-2xl overflow-hidden min-h-screen grid lg:grid-cols-5">
@@ -289,51 +359,63 @@ function MessagesPage({ onOpenDetail }) {
         <div className="p-5 border-b border-mist/50 flex items-center justify-between">
           <div>
             <h2 className="font-[var(--font-display)] text-xl font-semibold text-forest">Inbox</h2>
-            <p className="text-xs text-bark/45 mt-1">3 conversations · 1 unread</p>
+            <p className="text-xs text-bark/45 mt-1">{list.length} conversation{list.length === 1 ? '' : 's'} · {unread} unread</p>
           </div>
           <button onClick={() => onOpenDetail('compose-message')} className="w-9 h-9 rounded-full bg-earth text-cream flex items-center justify-center" aria-label="New message">
             <Icon name="plus" className="w-4 h-4" />
           </button>
         </div>
-        {MESSAGES.map((message, index) => (
-          <button key={message.name} onClick={() => setSelectedMessage(index)} className={`w-full text-left p-5 flex gap-3 border-b border-mist/40 transition-colors ${selectedMessage === index ? 'bg-cream-dark/70' : 'hover:bg-cream-dark/40'}`}>
-            <span className="w-11 h-11 rounded-full bg-forest text-cream flex items-center justify-center text-xs font-semibold flex-shrink-0">{getInitials(message.name)}</span>
+        <Notice loading={conversations.loading && !conversations.data} error={conversations.error} empty={!conversations.loading && !list.length} emptyText="No conversations yet. Use + to message a guest." />
+        {list.map((conversation) => (
+          <button key={conversation._id} onClick={() => setSelectedId(conversation._id)} className={`w-full text-left p-5 flex gap-3 border-b border-mist/40 transition-colors ${activeId === conversation._id ? 'bg-cream-dark/70' : 'hover:bg-cream-dark/40'}`}>
+            <span className="w-11 h-11 rounded-full bg-forest text-cream flex items-center justify-center text-xs font-semibold flex-shrink-0">{getInitials(conversation.with?.name)}</span>
             <span className="min-w-0 flex-1">
               <span className="flex justify-between gap-2">
-                <span className="font-semibold text-sm text-forest truncate">{message.name}</span>
-                <span className="text-xs text-bark/40">{message.time}</span>
+                <span className="font-semibold text-sm text-forest truncate">{conversation.with?.name || 'Unknown'}</span>
+                <span className="text-xs text-bark/40">{fmtTime(conversation.lastMessageAt)}</span>
               </span>
-              <span className="block text-xs text-bark/50 truncate mt-1">{message.subject}</span>
+              <span className="block text-xs text-bark/50 truncate mt-1">{conversation.lastMessage}</span>
             </span>
-            {message.unread && <span className="w-2 h-2 rounded-full bg-earth mt-2" />}
+            {conversation.unreadCount > 0 && <span className="w-2 h-2 rounded-full bg-earth mt-2" />}
           </button>
         ))}
       </div>
 
       <div className="lg:col-span-3 flex flex-col">
-        <div className="p-5 border-b border-mist/50 flex items-center gap-3">
-          <span className="w-10 h-10 rounded-full bg-forest text-cream flex items-center justify-center text-xs font-semibold">{getInitials(selected.name)}</span>
-          <div>
-            <p className="font-semibold text-forest">{selected.name}</p>
-            <p className="text-xs text-forest-light">Usually replies within an hour</p>
-          </div>
-        </div>
-        <div className="flex-1 p-6 space-y-5 bg-cream/40">
-          <div className="max-w-md bg-cream-dark rounded-2xl rounded-tl-sm p-4 text-sm text-bark/70">
-            Hello! {selected.subject}. Everything is on track, and we have attached the latest details for your review.
-            <p className="text-xs text-bark/35 mt-2">10:18</p>
-          </div>
-          <div className="max-w-md ml-auto bg-forest text-cream rounded-2xl rounded-tr-sm p-4 text-sm">
-            Thank you for the update. This looks perfect. Please let me know if you need anything else from me.
-            <p className="text-xs text-cream/40 mt-2">10:22</p>
-          </div>
-        </div>
-        <div className="p-4 border-t border-mist/50 flex gap-3">
-          <div className="flex-1 bg-cream-dark rounded-full px-5 py-3 text-sm text-bark/40">Write a message…</div>
-          <button onClick={() => onOpenDetail('success:message')} className="w-11 h-11 rounded-full bg-earth text-cream flex items-center justify-center" aria-label="Send message">
-            <Icon name="arrow" />
-          </button>
-        </div>
+        {selected ? (
+          <>
+            <div className="p-5 border-b border-mist/50 flex items-center gap-3">
+              <span className="w-10 h-10 rounded-full bg-forest text-cream flex items-center justify-center text-xs font-semibold">{getInitials(selected.with?.name)}</span>
+              <div>
+                <p className="font-semibold text-forest">{selected.with?.name}</p>
+                <p className="text-xs text-forest-light">{capital(selected.with?.role)}</p>
+              </div>
+            </div>
+            <div className="flex-1 p-6 space-y-5 bg-cream/40">
+              <Notice loading={thread.loading && !thread.data} error={thread.error} />
+              {messages.map((message) => {
+                const mine = String(message.sender) !== String(selected.with?._id);
+                return (
+                  <div key={message._id} className={mine ? 'max-w-md ml-auto bg-forest text-cream rounded-2xl rounded-tr-sm p-4 text-sm' : 'max-w-md bg-cream-dark rounded-2xl rounded-tl-sm p-4 text-sm text-bark/70'}>
+                    {message.text}
+                    <p className={`text-xs mt-2 ${mine ? 'text-cream/40' : 'text-bark/35'}`}>{fmtTime(message.createdAt)}</p>
+                  </div>
+                );
+              })}
+            </div>
+            <form onSubmit={send} className="p-4 border-t border-mist/50">
+              {sendError && <p className="text-xs text-red-700 mb-2">{sendError}</p>}
+              <div className="flex gap-3">
+                <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="Write a message…" className="flex-1 bg-cream-dark rounded-full px-5 py-3 text-sm text-bark outline-none" />
+                <button type="submit" disabled={sending || !text.trim()} className="w-11 h-11 rounded-full bg-earth text-cream flex items-center justify-center disabled:opacity-50" aria-label="Send message">
+                  <Icon name="arrow" />
+                </button>
+              </div>
+            </form>
+          </>
+        ) : (
+          <p className="p-8 text-sm text-bark/45">Select a conversation to read it.</p>
+        )}
       </div>
     </section>
   );
@@ -341,15 +423,28 @@ function MessagesPage({ onOpenDetail }) {
 
 function AnalyticsPage() {
   const [filter, setFilter] = useState('Revenue');
+  const revenue = useApi('/agency/analytics/revenue?months=12');
+  const customers = useApi('/agency/analytics/customers');
+  const trends = useApi('/agency/analytics/booking-trends?months=6');
+  const monthly = revenue.data?.monthly || [];
+  const c = customers.data;
+  const t = trends.data;
+
+  const stats = [
+    ['Avg. booking', revenue.data ? money(revenue.data.averageBooking) : '…', trend(revenue.data?.growthPercent)],
+    ['Repeat guests', c ? `${c.repeatRate}%` : '…', c ? `${c.newThisMonth} new` : null],
+    ['Cancellation rate', t ? `${t.cancellationRate}%` : '…', t ? `${t.totalBookings} bookings` : null],
+    ['Total guests', c ? c.totalCustomers : '…', c ? `${c.repeatCustomers} returning` : null],
+  ];
 
   return (
     <div className="space-y-6">
       <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {ANALYTICS_STATS.map(([label, value, trend]) => (
+        {stats.map(([label, value, note]) => (
           <div key={label} className="bg-fog border border-mist/60 rounded-2xl p-5">
             <p className="text-xs text-bark/45">{label}</p>
             <p className="font-[var(--font-display)] text-2xl font-semibold text-forest mt-2">{value}</p>
-            <p className="text-xs text-forest-light font-semibold mt-2">{trend} this month</p>
+            {note && <p className="text-xs text-forest-light font-semibold mt-2">{note}</p>}
           </div>
         ))}
       </div>
@@ -357,7 +452,7 @@ function AnalyticsPage() {
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div>
             <h2 className="font-[var(--font-display)] text-xl font-semibold text-forest">Revenue & bookings</h2>
-            <p className="text-xs text-bark/45 mt-1">Monthly performance for the current year</p>
+            <p className="text-xs text-bark/45 mt-1">Paid bookings over the last 12 months</p>
           </div>
           <div className="flex bg-cream-dark rounded-full p-1">
             {['Revenue', 'Bookings'].map((item) => (
@@ -365,9 +460,39 @@ function AnalyticsPage() {
             ))}
           </div>
         </div>
-        <BarChart bars={ANALYTICS_BARS} heightClass="h-72" />
-        <div className="flex justify-between text-xs text-bark/40 mt-3"><span>Jan</span><span>Mar</span><span>Jun</span><span>Sep</span><span>Dec</span></div>
+        <Notice loading={revenue.loading && !revenue.data} error={revenue.error} />
+        {monthly.length > 0 && (
+          <>
+            <BarChart bars={monthly.map((m) => (filter === 'Revenue' ? m.revenue : m.bookings))} labels={monthly.map((m) => m.label)} heightClass="h-72" />
+            <div className="flex justify-between text-xs text-bark/40 mt-3">
+              <span>{monthly[0].label}</span><span>{monthly[Math.floor(monthly.length / 2)].label}</span><span>{monthly[monthly.length - 1].label}</span>
+            </div>
+          </>
+        )}
       </section>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        <section className="bg-fog border border-mist/60 rounded-2xl overflow-hidden">
+          <div className="p-5 border-b border-mist/50"><h2 className="font-[var(--font-display)] text-xl font-semibold text-forest">Top experiences</h2></div>
+          <Notice loading={trends.loading && !t} error={trends.error} empty={t && !t.topPackages.length} emptyText="No bookings in the last 6 months." />
+          {(t?.topPackages || []).map((p) => (
+            <div key={String(p.packageId)} className="px-6 py-4 border-b border-mist/40 last:border-0 flex justify-between gap-4 text-sm">
+              <span className="font-semibold text-forest">{p.title || 'Removed experience'}</span>
+              <span className="text-bark/50">{p.bookings} booking{p.bookings === 1 ? '' : 's'} · {money(p.revenue)}</span>
+            </div>
+          ))}
+        </section>
+        <section className="bg-fog border border-mist/60 rounded-2xl overflow-hidden">
+          <div className="p-5 border-b border-mist/50"><h2 className="font-[var(--font-display)] text-xl font-semibold text-forest">Best guests</h2></div>
+          <Notice loading={customers.loading && !c} error={customers.error} empty={c && !c.topCustomers.length} emptyText="No guests yet." />
+          {(c?.topCustomers || []).map((g) => (
+            <div key={String(g.userId)} className="px-6 py-4 border-b border-mist/40 last:border-0 flex justify-between gap-4 text-sm">
+              <span><span className="block font-semibold text-forest">{g.name}</span><span className="block text-xs text-bark/45">{g.email}</span></span>
+              <span className="text-bark/50 text-right">{g.bookings} booking{g.bookings === 1 ? '' : 's'}<br />{money(g.spent)}</span>
+            </div>
+          ))}
+        </section>
+      </div>
     </div>
   );
 }
@@ -402,21 +527,23 @@ function ExperiencesPage({ onOpenDetail }) {
   );
 }
 
-function ListPage({ rows, onOpenDetail }) {
-  const [filter, setFilter] = useState('All');
 
+function ListPage({ rows, loading, error, emptyText, filters, activeFilter, onFilter, page, totalPages, onPage, onOpenRow, onOpenDetail }) {
   return (
     <section className="bg-fog border border-mist/60 rounded-2xl overflow-hidden">
       <div className="p-5 border-b border-mist/50 flex flex-wrap items-center justify-between gap-4">
-        <FilterTabs items={['All', 'Active', 'Needs attention']} active={filter} onChange={setFilter} inactiveClass="bg-cream-dark text-bark/50" />
+        {filters ? (
+          <FilterTabs items={filters} active={activeFilter} onChange={onFilter} inactiveClass="bg-cream-dark text-bark/50" />
+        ) : <span />}
         <button onClick={() => onOpenDetail('global-search')} className="flex items-center gap-2 px-4 py-2 rounded-full border border-mist/70 text-sm text-bark/60">
           <Icon name="search" className="w-4 h-4" /> Search
         </button>
       </div>
+      <Notice loading={loading && !rows.length} error={error} empty={!loading && !rows.length} emptyText={emptyText} />
       <div className="overflow-x-auto">
         <div className="min-w-3xl">
           {rows.map((row) => (
-            <button key={row.primary} onClick={() => onOpenDetail(`record:${row.primary}`)} className="w-full text-left grid grid-cols-12 gap-4 items-center px-6 py-5 border-b border-mist/40 last:border-0 hover:bg-cream-dark/40 transition-colors">
+            <button key={row.id} onClick={() => onOpenRow(row.id)} className="w-full text-left grid grid-cols-12 gap-4 items-center px-6 py-5 border-b border-mist/40 last:border-0 hover:bg-cream-dark/40 transition-colors">
               <span className="col-span-5">
                 <span className="block font-semibold text-forest">{row.primary}</span>
                 <span className="block text-xs text-bark/45 mt-1">{row.secondary}</span>
@@ -428,7 +555,53 @@ function ListPage({ rows, onOpenDetail }) {
           ))}
         </div>
       </div>
+      <Pager page={page} totalPages={totalPages} onChange={onPage} />
     </section>
+  );
+}
+
+function BookingsPage({ onOpenDetail }) {
+  const [filter, setFilter] = useState('All');
+  const [page, setPage] = useState(1);
+  const status = BOOKING_FILTERS[filter];
+  const { data, loading, error } = useApi(`/agency/bookings?page=${page}${status ? `&status=${status}` : ''}`);
+
+  const rows = (data?.items || []).map((b) => ({
+    id: b._id,
+    primary: `${bookingCode(b._id)} · ${b.user?.name || 'Traveller'}`,
+    secondary: b.package?.title || 'Experience',
+    detail: `${b.people} guest${b.people === 1 ? '' : 's'} · ${fmtDate(b.travelDate)}`,
+    status: capital(b.status),
+  }));
+
+  return (
+    <ListPage
+      rows={rows} loading={loading} error={error} emptyText="No bookings found."
+      filters={Object.keys(BOOKING_FILTERS)} activeFilter={filter} onFilter={(f) => { setFilter(f); setPage(1); }}
+      page={page} totalPages={data?.totalPages} onPage={setPage}
+      onOpenRow={(id) => onOpenDetail(`booking:${id}`)} onOpenDetail={onOpenDetail}
+    />
+  );
+}
+
+function CustomersPage({ onOpenDetail }) {
+  const [page, setPage] = useState(1);
+  const { data, loading, error } = useApi(`/agency/customers?page=${page}`);
+
+  const rows = (data?.items || []).map((c) => ({
+    id: c.id,
+    primary: c.name,
+    secondary: c.email,
+    detail: `${c.bookings} booking${c.bookings === 1 ? '' : 's'} · ${money(c.totalSpent)} spent`,
+    status: c.status,
+  }));
+
+  return (
+    <ListPage
+      rows={rows} loading={loading} error={error} emptyText="No guests have booked with you yet."
+      page={page} totalPages={data?.totalPages} onPage={setPage}
+      onOpenRow={(id) => onOpenDetail(`customer:${id}`)} onOpenDetail={onOpenDetail}
+    />
   );
 }
 
@@ -438,8 +611,8 @@ function WorkspacePage({ page, onOpenDetail }) {
     case 'Messages': return <MessagesPage onOpenDetail={onOpenDetail} />;
     case 'Analytics': return <AnalyticsPage />;
     case 'Experiences': return <ExperiencesPage onOpenDetail={onOpenDetail} />;
-    case 'Customers': return <ListPage rows={CUSTOMERS} onOpenDetail={onOpenDetail} />;
-    default: return <ListPage rows={BOOKINGS} onOpenDetail={onOpenDetail} />;
+    case 'Customers': return <CustomersPage onOpenDetail={onOpenDetail} />;
+    default: return <BookingsPage onOpenDetail={onOpenDetail} />;
   }
 }
 
@@ -497,9 +670,34 @@ function CashoutDetail({ onBack, onNavigate }) {
   );
 }
 
-function PaymentDetail({ detail, onBack, onNavigate }) {
-  const isMethods = detail === 'payment-methods';
 
+function PaymentHistory({ onBack, onNavigate }) {
+  const [filter, setFilter] = useState('All');
+  const [page, setPage] = useState(1);
+  const status = PAYMENT_FILTERS[filter];
+  const { data, loading, error } = useApi(`/agency/payments?page=${page}${status ? `&status=${status}` : ''}`);
+  const items = data?.items || [];
+
+  return (
+    <div className="max-w-5xl">
+      <BackButton onClick={onBack} label="Back to payments" />
+      <section className="bg-fog border border-mist/60 rounded-2xl overflow-hidden">
+        <div className="p-6 border-b border-mist/50 space-y-4">
+          <div>
+            <p className="text-earth text-xs font-semibold uppercase tracking-widest mb-2">Payments</p>
+            <h2 className="font-[var(--font-display)] text-2xl font-semibold text-forest">Transactions</h2>
+          </div>
+          <FilterTabs items={Object.keys(PAYMENT_FILTERS)} active={filter} onChange={(f) => { setFilter(f); setPage(1); }} inactiveClass="bg-cream-dark text-bark/50" />
+        </div>
+        <Notice loading={loading && !data} error={error} empty={!loading && !items.length} emptyText="No payments found." />
+        {items.map((payment) => <PaymentRow key={payment._id} payment={payment} onClick={() => onNavigate(`payment:${payment._id}`)} />)}
+        <Pager page={page} totalPages={data?.totalPages} onChange={setPage} />
+      </section>
+    </div>
+  );
+}
+
+function PaymentMethods({ onBack, onNavigate }) {
   return (
     <div className="max-w-5xl">
       <BackButton onClick={onBack} label="Back to payments" />
@@ -507,74 +705,16 @@ function PaymentDetail({ detail, onBack, onNavigate }) {
         <div className="p-6 border-b border-mist/50 flex items-center justify-between gap-4">
           <div>
             <p className="text-earth text-xs font-semibold uppercase tracking-widest mb-2">Payments</p>
-            <h2 className="font-[var(--font-display)] text-2xl font-semibold text-forest">{DETAIL_TITLES[detail]}</h2>
+            <h2 className="font-[var(--font-display)] text-2xl font-semibold text-forest">Payment methods</h2>
           </div>
-          {isMethods && <button onClick={() => onNavigate('add-payment-method')} className="px-5 py-2.5 rounded-full bg-earth text-cream text-sm font-semibold">Add method</button>}
+          <button onClick={() => onNavigate('add-payment-method')} className="px-5 py-2.5 rounded-full bg-earth text-cream text-sm font-semibold">Add method</button>
         </div>
-        <div className="p-6">
-          {isMethods ? (
-            <div className="grid md:grid-cols-2 gap-4">
-              {['Visa ···· 4821', 'Bank of Dhaka ···· 0914'].map((method, index) => (
-                <button key={method} className="p-5 rounded-xl border border-mist/60 text-left hover:border-forest">
-                  <span className="w-10 h-10 rounded-lg bg-forest text-cream flex items-center justify-center mb-5"><Icon name="briefcase" className="w-4 h-4" /></span>
-                  <span className="block font-semibold text-forest">{method}</span>
-                  <span className="block text-xs text-bark/45 mt-1">{index === 0 ? 'Expires 08/28 · Primary' : 'Verified business account'}</span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="max-w-xl space-y-4">
-              {[
-                ['Reference', 'BD-2841-2025'],
-                ['Status', 'Completed'],
-                ['Amount', '৳1,280,000'],
-                ['Payment method', 'Visa ···· 4821'],
-                ['Processed', '18 June 2025 · 10:24'],
-              ].map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-6 py-3 border-b border-mist/40 text-sm">
-                  <span className="text-bark/45">{label}</span><span className="font-semibold text-forest text-right">{value}</span>
-                </div>
-              ))}
-              <button onClick={() => onNavigate('success:download')} className="mt-4 px-5 py-3 rounded-full border border-mist text-sm font-semibold text-forest">Download receipt</button>
-            </div>
-          )}
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function SearchDetail({ onBack, onNavigate }) {
-  const [filter, setFilter] = useState('All results');
-  const results = [
-    ['Hills & Coast', 'Experience · Chattogram + Sylhet Divisions', 'map'],
-    ['Booking BD-2841', '4 travelers · 18–24 June', 'calendar'],
-    ['Camille Niyonzima', 'Returning customer', 'users'],
-  ];
-
-  return (
-    <div>
-      <BackButton onClick={onBack} label="Back to workspace" />
-      <section className="bg-fog border border-mist/60 rounded-2xl overflow-hidden">
-        <div className="p-6 border-b border-mist/50">
-          <div className="max-w-2xl bg-cream-dark rounded-full px-5 py-3.5 flex items-center gap-3 text-bark/50">
-            <Icon name="search" className="w-5 h-5" />
-            <span className="text-sm">Search bookings, customers, experiences…</span>
-          </div>
-          <div className="mt-4">
-            <FilterTabs items={['All results', 'Bookings', 'People', 'Experiences']} active={filter} onChange={setFilter} inactiveClass="border border-mist/60 text-bark/50" />
-          </div>
-        </div>
-        <div className="p-6">
-          <p className="text-xs text-bark/40 uppercase tracking-widest font-semibold mb-4">Suggested results</p>
-          {results.map(([name, meta, icon]) => (
-            <button key={name} onClick={() => onNavigate(`record:${name}`)} className="w-full p-4 flex items-center gap-4 border-b border-mist/40 last:border-0 hover:bg-cream-dark/40 text-left">
-              <span className="w-10 h-10 rounded-xl bg-forest/10 text-forest flex items-center justify-center"><Icon name={icon} className="w-4 h-4" /></span>
-              <span className="flex-1">
-                <span className="block font-semibold text-forest">{name}</span>
-                <span className="block text-xs text-bark/45 mt-1">{meta}</span>
-              </span>
-              <Icon name="arrow" className="w-4 h-4 text-earth" />
+        <div className="p-6 grid md:grid-cols-2 gap-4">
+          {['Visa ···· 4821', 'Bank of Dhaka ···· 0914'].map((method, index) => (
+            <button key={method} className="p-5 rounded-xl border border-mist/60 text-left hover:border-forest">
+              <span className="w-10 h-10 rounded-lg bg-forest text-cream flex items-center justify-center mb-5"><Icon name="briefcase" className="w-4 h-4" /></span>
+              <span className="block font-semibold text-forest">{method}</span>
+              <span className="block text-xs text-bark/45 mt-1">{index === 0 ? 'Expires 08/28 · Primary' : 'Verified business account'}</span>
             </button>
           ))}
         </div>
@@ -583,14 +723,109 @@ function SearchDetail({ onBack, onNavigate }) {
   );
 }
 
-function NotificationsDetail({ onBack, onNavigate }) {
-  const [read, setRead] = useState(false);
-  const items = [
-    ['Booking confirmed', 'Hills & Coast is ready for 18 June.', 'calendar', 'Now'],
-    ['New message received', 'Camille N. sent a question about airport pickup.', 'message', '24m'],
-    ['Payment completed', 'Transaction BD-2841 was processed successfully.', 'check', 'Yesterday'],
-    ['Travel insight', 'Chattogram Division searches increased this week.', 'chart', 'Mon'],
-  ];
+function PaymentDetail({ id, onBack, onNavigate }) {
+  const { data: p, loading, error } = useApi(`/agency/payments/${id}`);
+
+  return (
+    <div className="max-w-5xl">
+      <BackButton onClick={onBack} label="Back to payments" />
+      <section className="bg-fog border border-mist/60 rounded-2xl overflow-hidden">
+        <div className="p-6 border-b border-mist/50">
+          <p className="text-earth text-xs font-semibold uppercase tracking-widest mb-2">Payments</p>
+          <h2 className="font-[var(--font-display)] text-2xl font-semibold text-forest">Payment details</h2>
+        </div>
+        <Notice loading={loading} error={error} />
+        {p && (
+          <div className="p-6 max-w-xl space-y-4">
+            {[
+              ['Reference', p.transactionId],
+              ['Status', capital(p.status)],
+              ['Amount', money(p.amount)],
+              ['Guest', p.user?.name || '—'],
+              ['Experience', p.booking?.package?.title || '—'],
+              ['Payment method', p.method ? capital(p.method) : '—'],
+              ['Processed', `${fmtDate(p.createdAt)} · ${fmtTime(p.createdAt)}`],
+            ].map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-6 py-3 border-b border-mist/40 text-sm">
+                <span className="text-bark/45">{label}</span><span className="font-semibold text-forest text-right">{value}</span>
+              </div>
+            ))}
+            {p.booking?._id && (
+              <button onClick={() => onNavigate(`booking:${p.booking._id}`)} className="mt-4 px-5 py-3 rounded-full border border-mist text-sm font-semibold text-forest">View booking</button>
+            )}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function SearchDetail({ onBack, onNavigate }) {
+  const [filter, setFilter] = useState('All results');
+  const [text, setText] = useState('');
+  const [query, setQuery] = useState('');
+  const type = { Bookings: 'bookings', People: 'guests', Experiences: 'trips' }[filter];
+
+  // wait until the agency stops typing
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(text.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [text]);
+
+  const { data, loading, error } = useApi(query ? `/agency/search?q=${encodeURIComponent(query)}${type ? `&type=${type}` : ''}` : null);
+
+  const results = data ? [
+    ...data.trips.map((t) => ({ id: `trip-${t._id}`, name: t.title, meta: `Experience · ${capital(t.division)} · ${money(t.price)}`, icon: 'map', go: null })),
+    ...data.guests.map((g) => ({ id: `guest-${g._id}`, name: g.name, meta: g.email, icon: 'users', go: `customer:${g._id}` })),
+    ...data.bookings.map((b) => ({ id: `booking-${b._id}`, name: `Booking ${bookingCode(b._id)}`, meta: `${b.user?.name || 'Traveller'} · ${b.package?.title || 'Experience'}`, icon: 'calendar', go: `booking:${b._id}` })),
+  ] : [];
+
+  return (
+    <div>
+      <BackButton onClick={onBack} label="Back to workspace" />
+      <section className="bg-fog border border-mist/60 rounded-2xl overflow-hidden">
+        <div className="p-6 border-b border-mist/50">
+          <label className="max-w-2xl bg-cream-dark rounded-full px-5 py-3.5 flex items-center gap-3 text-bark/50">
+            <Icon name="search" className="w-5 h-5" />
+            <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Search bookings, customers, experiences…" className="flex-1 bg-transparent outline-none text-sm text-bark" />
+          </label>
+          <div className="mt-4">
+            <FilterTabs items={['All results', 'Bookings', 'People', 'Experiences']} active={filter} onChange={setFilter} inactiveClass="border border-mist/60 text-bark/50" />
+          </div>
+        </div>
+        <div className="p-6">
+          {!query && <p className="text-sm text-bark/45">Type a name, email, booking or experience to search.</p>}
+          <Notice loading={loading && !data} error={error} empty={query && !loading && !results.length} emptyText="No results found." />
+          {query && results.map((item) => (
+            <button key={item.id} disabled={!item.go} onClick={() => item.go && onNavigate(item.go)} className="w-full p-4 flex items-center gap-4 border-b border-mist/40 last:border-0 hover:bg-cream-dark/40 text-left disabled:cursor-default">
+              <span className="w-10 h-10 rounded-xl bg-forest/10 text-forest flex items-center justify-center"><Icon name={item.icon} className="w-4 h-4" /></span>
+              <span className="flex-1">
+                <span className="block font-semibold text-forest">{item.name}</span>
+                <span className="block text-xs text-bark/45 mt-1">{item.meta}</span>
+              </span>
+              {item.go && <Icon name="arrow" className="w-4 h-4 text-earth" />}
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function NotificationsDetail({ onBack, onGoTo, onChanged }) {
+  const { data, loading, error, reload } = useApi('/agency/notifications?limit=20');
+  const items = data?.items || [];
+
+  const run = async (path, options) => {
+    try { await api(path, options); } catch { /* the list below shows the real state after reload */ }
+    reload();
+    onChanged();
+  };
+
+  const open = async (item) => {
+    if (!item.isRead) await run(`/agency/notifications/${item._id}/read`, { method: 'PATCH' });
+    if (NOTIFICATION_PAGES[item.type]) onGoTo(NOTIFICATION_PAGES[item.type]);
+  };
 
   return (
     <div className="max-w-4xl">
@@ -601,19 +836,74 @@ function NotificationsDetail({ onBack, onNavigate }) {
             <p className="text-earth text-xs font-semibold uppercase tracking-widest mb-2">Notification center</p>
             <h2 className="font-[var(--font-display)] text-2xl font-semibold text-forest">Updates requiring attention</h2>
           </div>
-          <button onClick={() => setRead(true)} className="text-earth text-xs font-semibold">{read ? 'All caught up' : 'Mark all as read'}</button>
-        </div>
-        {items.map(([title, text, icon, time], index) => (
-          <button key={title} onClick={() => onNavigate(`record:${title}`)} className="w-full p-6 flex gap-4 text-left border-b border-mist/40 last:border-0 hover:bg-cream-dark/40">
-            <span className={`w-11 h-11 rounded-full flex items-center justify-center ${index < 2 && !read ? 'bg-earth text-cream' : 'bg-forest/10 text-forest'}`}><Icon name={icon} className="w-4 h-4" /></span>
-            <span className="flex-1">
-              <span className="block font-semibold text-forest">{title}</span>
-              <span className="block text-sm text-bark/50 mt-1">{text}</span>
-            </span>
-            <span className="text-xs text-bark/35">{time}</span>
+          <button disabled={!data?.unreadCount} onClick={() => run('/agency/notifications/read-all', { method: 'PATCH' })} className="text-earth text-xs font-semibold disabled:opacity-50">
+            {data?.unreadCount ? 'Mark all as read' : 'All caught up'}
           </button>
+        </div>
+        <Notice loading={loading && !data} error={error} empty={!loading && !items.length} emptyText="No notifications yet." />
+        {items.map((item) => (
+          <div key={item._id} className="flex items-center border-b border-mist/40 last:border-0 hover:bg-cream-dark/40">
+            <button onClick={() => open(item)} className="flex-1 min-w-0 p-6 flex gap-4 text-left">
+              <span className={`w-11 h-11 flex-shrink-0 rounded-full flex items-center justify-center ${item.isRead ? 'bg-forest/10 text-forest' : 'bg-earth text-cream'}`}><Icon name={NOTIFICATION_ICONS[item.type] || 'bell'} className="w-4 h-4" /></span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-semibold text-forest">{item.title}</span>
+                {item.message && <span className="block text-sm text-bark/50 mt-1">{item.message}</span>}
+              </span>
+              <span className="text-xs text-bark/35">{fmtTime(item.createdAt)}</span>
+            </button>
+            <button onClick={() => run(`/agency/notifications/${item._id}`, { method: 'DELETE' })} className="px-5 text-xs text-bark/40 hover:text-earth" aria-label="Delete notification">Delete</button>
+          </div>
         ))}
       </section>
+    </div>
+  );
+}
+
+function ComposeDetail({ recipientId, onBack, onGoTo }) {
+  const guests = useApi('/agency/customers?limit=50');
+  const [chosen, setChosen] = useState(recipientId || '');
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const items = guests.data?.items || [];
+
+  const send = async (e) => {
+    e.preventDefault();
+    setSending(true); setError('');
+    try {
+      await api('/agency/messages/send', { method: 'POST', body: { recipientId: chosen, text } });
+      onGoTo('Messages');
+    } catch (err) {
+      setError(err.message);
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="max-w-3xl">
+      <BackButton onClick={onBack} label="Back to workspace" />
+      <form onSubmit={send} className="bg-fog border border-mist/60 rounded-2xl overflow-hidden">
+        <div className="p-6 border-b border-mist/50">
+          <p className="text-earth text-xs font-semibold uppercase tracking-widest mb-2">New conversation</p>
+          <h2 className="font-[var(--font-display)] text-2xl font-semibold text-forest">Compose a message</h2>
+          <p className="text-sm text-bark/50 mt-2">Write to a guest who has booked with you.</p>
+        </div>
+        <div className="p-6 space-y-5">
+          <label className="block">
+            <span className="block text-xs font-semibold text-bark/50 mb-2">Recipient</span>
+            <select value={chosen} onChange={(e) => setChosen(e.target.value)} required className="w-full rounded-xl border border-mist/60 bg-cream px-4 py-3.5 text-sm text-bark">
+              <option value="">{guests.loading ? 'Loading guests…' : 'Select a guest'}</option>
+              {items.map((g) => <option key={g.id} value={g.id}>{g.name} · {g.email}</option>)}
+            </select>
+          </label>
+          <label className="block">
+            <span className="block text-xs font-semibold text-bark/50 mb-2">Message</span>
+            <textarea value={text} onChange={(e) => setText(e.target.value)} required maxLength={1000} rows={6} placeholder="Write your message" className="w-full rounded-xl border border-mist/60 bg-cream px-4 py-3.5 text-sm text-bark" />
+          </label>
+          {(error || guests.error) && <p className="text-sm text-red-700">{error || guests.error}</p>}
+          <button type="submit" disabled={sending || !chosen || !text.trim()} className="w-full py-3.5 rounded-full bg-earth text-cream font-semibold disabled:opacity-50">{sending ? 'Sending…' : 'Send message'}</button>
+        </div>
+      </form>
     </div>
   );
 }
@@ -659,6 +949,7 @@ function FormDetail({ detail, form, onBack, onNavigate }) {
   );
 }
 
+
 function SuccessDetail({ detail, onBack }) {
   const [title, copy] = SUCCESS_MESSAGES[detail.split(':')[1]] ?? ['Action completed', 'Your changes have been saved successfully.'];
 
@@ -672,6 +963,7 @@ function SuccessDetail({ detail, onBack }) {
     </section>
   );
 }
+
 
 function RecordDetail({ detail, onBack, onNavigate }) {
   const recordName = detail.split(':')[1] || 'Booking BD-2841';
@@ -745,28 +1037,203 @@ function RecordDetail({ detail, onBack, onNavigate }) {
   );
 }
 
-function DetailedPage({ detail, onBack, onNavigate }) {
+
+const NEXT_ACTION = { pending: ['confirmed', 'Confirm booking'], confirmed: ['completed', 'Mark as completed'] };
+
+function BookingDetail({ id, onBack, onNavigate }) {
+  const { data: b, loading, error, reload } = useApi(`/agency/bookings/${id}`);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState('');
+
+  const change = async (path, body) => {
+    setBusy(true); setActionError('');
+    try {
+      await api(`/agency/bookings/${id}/${path}`, { method: 'PATCH', body });
+      reload();
+    } catch (err) {
+      setActionError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancel = () => { if (window.confirm('Cancel this booking?')) change('cancel'); };
+  const next = b && NEXT_ACTION[b.status];
+  const timeline = b ? [
+    ['Booking created', true, fmtDate(b.createdAt)],
+    ['Payment confirmed', b.paymentStatus === 'paid', capital(b.paymentStatus)],
+    ['Booking accepted', ['confirmed', 'completed'].includes(b.status), capital(b.status)],
+    ['Trip completed', b.status === 'completed', `Travel date ${fmtDate(b.travelDate)}`],
+  ] : [];
+
+  return (
+    <div>
+      <BackButton onClick={onBack} label="Back to list" />
+      <Notice loading={loading && !b} error={error} />
+      {b && (
+        <div className="grid xl:grid-cols-3 gap-6">
+          <section className="xl:col-span-2 bg-fog border border-mist/60 rounded-2xl overflow-hidden">
+            <div className="p-6 border-b border-mist/50 flex flex-wrap justify-between gap-4">
+              <div>
+                <p className="text-earth text-xs font-semibold uppercase tracking-widest mb-2">Booking</p>
+                <h2 className="font-[var(--font-display)] text-2xl font-semibold text-forest">{bookingCode(b._id)} · {b.user?.name || 'Traveller'}</h2>
+              </div>
+              <StatusPill status={capital(b.status)} />
+            </div>
+            <div className="p-6">
+              <div className="grid sm:grid-cols-2 gap-4">
+                {[
+                  ['Experience', b.package?.title || '—'],
+                  ['Travel date', fmtDate(b.travelDate)],
+                  ['Guests', `${b.people} traveller${b.people === 1 ? '' : 's'}`],
+                  ['Total', money(b.totalPrice)],
+                  ['Payment', capital(b.paymentStatus)],
+                  ['Guest email', b.user?.email || '—'],
+                ].map(([label, value]) => (
+                  <div key={label} className="bg-cream-dark/60 rounded-xl p-4">
+                    <p className="text-xs text-bark/45">{label}</p>
+                    <p className="font-semibold text-forest mt-1 break-words">{value}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-6">
+                <h3 className="font-[var(--font-display)] text-lg font-semibold text-forest mb-4">Timeline</h3>
+                {b.status === 'cancelled' && <p className="text-sm text-earth font-semibold mb-4">This booking was cancelled.</p>}
+                {timeline.map(([item, done, note]) => (
+                  <div key={item} className="flex gap-3 pb-5 last:pb-0">
+                    <span className={`w-7 h-7 rounded-full flex items-center justify-center ${done ? 'bg-forest text-cream' : 'bg-cream-dark text-mist'}`}>
+                      <Icon name={done ? 'check' : 'clock'} className="w-3 h-3" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-forest">{item}</p>
+                      <p className="text-xs text-bark/40 mt-1">{note}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+          <aside className="space-y-4">
+            <div className="bg-forest text-cream rounded-2xl p-6">
+              <h2 className="font-[var(--font-display)] text-xl">Quick actions</h2>
+              <div className="space-y-2 mt-5">
+                {next && <button disabled={busy} onClick={() => change('status', { status: next[0] })} className="w-full py-3 rounded-xl bg-earth text-sm font-semibold disabled:opacity-50">{next[1]}</button>}
+                {['pending', 'confirmed'].includes(b.status) && <button disabled={busy} onClick={cancel} className="w-full py-3 rounded-xl bg-cream/10 text-sm font-semibold hover:bg-cream/15 disabled:opacity-50">Cancel booking</button>}
+                {b.user?._id && <button onClick={() => onNavigate(`compose-message:${b.user._id}`)} className="w-full py-3 rounded-xl bg-cream/10 text-sm font-semibold hover:bg-cream/15">Message guest</button>}
+              </div>
+              {actionError && <p className="text-xs text-red-200 mt-4">{actionError}</p>}
+            </div>
+            {b.user?._id && (
+              <div className="bg-fog border border-mist/60 rounded-2xl p-6">
+                <p className="text-xs text-bark/45">Guest</p>
+                <p className="font-semibold text-forest mt-1">{b.user.name}</p>
+                <button onClick={() => onNavigate(`customer:${b.user._id}`)} className="text-earth text-sm font-semibold mt-4">View guest profile</button>
+              </div>
+            )}
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CustomerDetail({ id, onBack, onNavigate }) {
+  const customer = useApi(`/agency/customers/${id}`);
+  const trips = useApi(`/agency/customers/${id}/bookings?limit=20`);
+  const c = customer.data;
+
+  return (
+    <div className="max-w-4xl">
+      <BackButton onClick={onBack} label="Back to list" />
+      <Notice loading={customer.loading && !c} error={customer.error} />
+      {c && (
+        <div className="space-y-6">
+          <section className="bg-fog border border-mist/60 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <span className="w-14 h-14 rounded-full bg-forest text-cream flex items-center justify-center font-semibold">{getInitials(c.name)}</span>
+              <div>
+                <h2 className="font-[var(--font-display)] text-2xl font-semibold text-forest">{c.name}</h2>
+                <p className="text-sm text-bark/50">{c.email}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <StatusPill status={c.status} />
+              <button onClick={() => onNavigate(`compose-message:${c.id}`)} className="px-5 py-2.5 rounded-full bg-earth text-cream text-sm font-semibold">Send message</button>
+            </div>
+          </section>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {[['Bookings', c.bookings], ['Total spent', money(c.totalSpent)], ['Last booking', fmtDate(c.lastBookingAt)]].map(([label, value]) => (
+              <div key={label} className="bg-fog border border-mist/60 rounded-2xl p-5">
+                <p className="text-xs text-bark/45">{label}</p>
+                <p className="font-[var(--font-display)] text-2xl font-semibold text-forest mt-2">{value}</p>
+              </div>
+            ))}
+          </div>
+          <section className="bg-fog border border-mist/60 rounded-2xl overflow-hidden">
+            <div className="p-5 border-b border-mist/50"><h2 className="font-[var(--font-display)] text-xl font-semibold text-forest">Bookings</h2></div>
+            <Notice loading={trips.loading && !trips.data} error={trips.error} />
+            {(trips.data?.items || []).map((b) => (
+              <button key={b._id} onClick={() => onNavigate(`booking:${b._id}`)} className="w-full text-left px-6 py-4 border-b border-mist/40 last:border-0 flex items-center gap-4 hover:bg-cream-dark/40">
+                <span className="flex-1">
+                  <span className="block font-semibold text-forest">{bookingCode(b._id)} · {b.package?.title || 'Experience'}</span>
+                  <span className="block text-xs text-bark/45 mt-1">{fmtDate(b.travelDate)} · {money(b.totalPrice)}</span>
+                </span>
+                <StatusPill status={capital(b.status)} />
+              </button>
+            ))}
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DetailedPage({ detail, onBack, onNavigate, onGoTo, onNotificationsChanged }) {
+  const [kind, arg] = detail.split(':');
+  if (kind === 'booking') return <BookingDetail id={arg} onBack={onBack} onNavigate={onNavigate} />;
+  if (kind === 'customer') return <CustomerDetail id={arg} onBack={onBack} onNavigate={onNavigate} />;
+  if (kind === 'payment') return <PaymentDetail id={arg} onBack={onBack} onNavigate={onNavigate} />;
+  if (kind === 'compose-message') return <ComposeDetail recipientId={arg} onBack={onBack} onGoTo={onGoTo} />;
   if (detail === 'cashout') return <CashoutDetail onBack={onBack} onNavigate={onNavigate} />;
-  if (['payment-methods', 'payment-detail', 'transaction-history'].includes(detail)) return <PaymentDetail detail={detail} onBack={onBack} onNavigate={onNavigate} />;
+  if (detail === 'transaction-history') return <PaymentHistory onBack={onBack} onNavigate={onNavigate} />;
+  if (detail === 'payment-methods') return <PaymentMethods onBack={onBack} onNavigate={onNavigate} />;
   if (detail === 'global-search') return <SearchDetail onBack={onBack} onNavigate={onNavigate} />;
-  if (detail === 'notifications') return <NotificationsDetail onBack={onBack} onNavigate={onNavigate} />;
+  if (detail === 'notifications') return <NotificationsDetail onBack={onBack} onGoTo={onGoTo} onChanged={onNotificationsChanged} />;
   if (FORM_PAGES[detail]) return <FormDetail detail={detail} form={FORM_PAGES[detail]} onBack={onBack} onNavigate={onNavigate} />;
-  if (detail.startsWith('success:')) return <SuccessDetail detail={detail} onBack={onBack} />;
-  if (detail.startsWith('record:')) return <RecordDetail detail={detail} onBack={onBack} onNavigate={onNavigate} />;
+  if (kind === 'success') return <SuccessDetail detail={detail} onBack={onBack} />;
+  if (kind === 'record') return <RecordDetail detail={detail} onBack={onBack} onNavigate={onNavigate} />;
   return null;
 }
 
 /* -------------------------------- Overview -------------------------------- */
 
-function Overview({ onOpenDetail }) {
+const ACTIVITY_ICONS = { booking: 'calendar', review: 'heart' };
+
+function Overview({ onOpenDetail, onGoTo }) {
+  const summary = useApi('/agency/overview/summary');
+  const revenue = useApi('/agency/overview/revenue-stats');
+  const stats = useApi('/agency/overview/booking-stats');
+  const activity = useApi('/agency/overview/recent-activity');
+
+  const s = summary.data;
+  const r = revenue.data;
+  const metrics = s ? [
+    { label: 'Monthly revenue', value: money(s.monthlyRevenue), note: r ? `vs. ${money(r.previous)} last month` : '', trend: trend(r?.growth), icon: 'chart' },
+    { label: 'Active bookings', value: s.activeBookings, note: `${s.arrivingThisWeek} arriving this week`, trend: trend(s.bookingsGrowth), icon: 'calendar' },
+    { label: 'Guest satisfaction', value: s.reviewCount ? s.rating : '—', note: s.reviewCount ? `From ${s.reviewCount} review${s.reviewCount === 1 ? '' : 's'}` : 'No reviews yet', trend: null, icon: 'heart' },
+  ] : [];
+  const months = stats.data?.months || [];
+  const items = activity.data || [];
+
   return (
     <>
+      <Notice loading={summary.loading && !s} error={summary.error} />
       <div className="grid md:grid-cols-3 gap-4 mb-8">
-        {METRICS.map((metric) => (
+        {metrics.map((metric) => (
           <article key={metric.label} className="bg-fog border border-mist/60 rounded-2xl p-5 hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between mb-6">
               <span className="w-10 h-10 rounded-xl bg-forest/10 text-forest flex items-center justify-center"><Icon name={metric.icon} /></span>
-              <span className="text-forest-light text-xs font-semibold bg-forest/10 px-2.5 py-1 rounded-full">{metric.trend}</span>
+              {metric.trend && <span className="text-forest-light text-xs font-semibold bg-forest/10 px-2.5 py-1 rounded-full">{metric.trend}</span>}
             </div>
             <p className="text-bark/50 text-xs font-medium mb-1">{metric.label}</p>
             <p className="font-[var(--font-display)] text-forest text-3xl font-semibold">{metric.value}</p>
@@ -780,15 +1247,20 @@ function Overview({ onOpenDetail }) {
           <div className="px-6 py-5 flex items-center justify-between border-b border-mist/50">
             <div>
               <h2 className="font-[var(--font-display)] text-xl font-semibold text-forest">Booking performance</h2>
-              <p className="text-xs text-bark/45 mt-1">A clear view of what needs your attention</p>
+              <p className="text-xs text-bark/45 mt-1">Bookings per month this year</p>
             </div>
-            <button onClick={() => onOpenDetail('record:Performance summary')} className="text-earth text-xs font-semibold flex items-center gap-1 hover:text-earth-dark">
+            <button onClick={() => onGoTo('Analytics')} className="text-earth text-xs font-semibold flex items-center gap-1 hover:text-earth-dark">
               View details <Icon name="arrow" className="w-4 h-4" />
             </button>
           </div>
           <div className="p-6">
-            <BarChart bars={OVERVIEW_BARS} heightClass="h-56" />
-            <div className="flex justify-between text-xs text-bark/40 mt-3"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div>
+            <Notice loading={stats.loading && !stats.data} error={stats.error} />
+            {months.length > 0 && (
+              <>
+                <BarChart bars={months.map((m) => m.bookings)} labels={months.map((m) => m.label)} heightClass="h-56" />
+                <div className="flex justify-between text-xs text-bark/40 mt-3"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div>
+              </>
+            )}
           </div>
         </section>
 
@@ -797,41 +1269,36 @@ function Overview({ onOpenDetail }) {
             <h2 className="font-[var(--font-display)] text-xl font-semibold text-forest">Recent activity</h2>
             <p className="text-xs text-bark/45 mt-1">Latest updates for your account</p>
           </div>
+          <Notice loading={activity.loading && !activity.data} error={activity.error} empty={!activity.loading && !items.length} emptyText="No activity yet." />
           <div className="divide-y divide-mist/40">
-            {ACTIVITIES.map((activity) => (
-              <button key={activity.title} onClick={() => onOpenDetail(`record:${activity.title}`)} className="w-full text-left p-5 flex gap-3 hover:bg-cream-dark/50 transition-colors">
-                <span className="w-9 h-9 flex-shrink-0 rounded-full bg-earth/10 text-earth flex items-center justify-center"><Icon name={activity.icon} className="w-4 h-4" /></span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-forest leading-snug">{activity.title}</span>
-                  <span className="block text-xs text-bark/45 mt-1">{activity.meta}</span>
-                  <span className="inline-block text-earth text-xs font-semibold mt-2">{activity.status}</span>
-                </span>
-              </button>
-            ))}
+            {items.map((item) => {
+              const clickable = item.type === 'booking';
+              return (
+                <button key={`${item.type}-${item.refId}`} disabled={!clickable} onClick={() => clickable && onOpenDetail(`booking:${item.refId}`)} className="w-full text-left p-5 flex gap-3 hover:bg-cream-dark/50 transition-colors disabled:cursor-default">
+                  <span className="w-9 h-9 flex-shrink-0 rounded-full bg-earth/10 text-earth flex items-center justify-center"><Icon name={ACTIVITY_ICONS[item.type] || 'bell'} className="w-4 h-4" /></span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-forest leading-snug">{item.title}</span>
+                    <span className="block text-xs text-bark/45 mt-1">{item.meta}</span>
+                    <span className="inline-block text-earth text-xs font-semibold mt-2">{capital(item.status)} · {fmtTime(item.createdAt)}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </section>
       </div>
-
-      <section className="mt-6 bg-forest text-cream rounded-2xl px-6 py-6 flex flex-col md:flex-row md:items-center justify-between gap-5 overflow-hidden relative">
-        <div className="relative z-10">
-          <p className="text-earth-light text-xs font-semibold uppercase tracking-widest mb-2">Growth suggestion</p>
-          <h2 className="font-[var(--font-display)] text-2xl font-light">Chattogram Division demand is rising</h2>
-          <p className="text-cream/60 text-sm mt-2 max-w-2xl">Add a Kaptai Lake weekend experience to capture a 24% increase in searches.</p>
-        </div>
-        <button onClick={() => onOpenDetail('record:Chattogram Division opportunity')} className="relative z-10 flex-shrink-0 px-5 py-3 rounded-full bg-earth text-cream text-sm font-semibold hover:bg-earth-light transition-colors">
-          View opportunity
-        </button>
-        <span className="absolute -right-10 -bottom-20 w-56 h-56 rounded-full border border-cream/10" />
-        <span className="absolute right-16 -bottom-24 w-40 h-40 rounded-full border border-cream/10" />
-      </section>
     </>
   );
 }
 
 /* ---------------------------------- Page ---------------------------------- */
 
-export default function Agency({ onExit }) {
+export default function Agency({ user, onExit, onLogout }) {
   const [activeNav, setActiveNav] = useState('Overview');
+  const [bell, setBell] = useState(0);
+  const unread = useApi(`/agency/notifications/unread-count?v=${bell}`);
+  const unreadCount = unread.data?.count || 0;
+  const firstName = (user?.name || 'there').split(' ')[0];
   const [detailView, setDetailView] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -843,11 +1310,11 @@ export default function Agency({ onExit }) {
 
   const heading = detailView
     ? getDetailTitle(detailView)
-    : activeNav === 'Overview' ? PROFILE.title : activeNav;
+    : activeNav === 'Overview' ? `${greeting()}, ${firstName}` : activeNav;
 
   const subheading = detailView
     ? 'Review the complete information and take the next action.'
-    : activeNav === 'Overview' ? PROFILE.description : `Manage ${activeNav.toLowerCase()} from one focused workspace.`;
+    : activeNav === 'Overview' ? 'Here is how your experiences are doing this month.' : `Manage ${activeNav.toLowerCase()} from one focused workspace.`;
 
   return (
     <div className="min-h-screen bg-cream text-bark flex">
@@ -881,12 +1348,12 @@ export default function Agency({ onExit }) {
 
         <div className="p-4 border-t border-cream/10">
           <div className="flex items-center gap-3 p-2">
-            <span className="w-10 h-10 rounded-full bg-forest-light flex items-center justify-center text-sm font-semibold">{PROFILE.initials}</span>
+            <span className="w-10 h-10 rounded-full bg-forest-light flex items-center justify-center text-sm font-semibold">{getInitials(user?.name)}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold truncate">{PROFILE.person}</span>
+              <span className="block text-sm font-semibold truncate">{user?.name || 'Agency'}</span>
               <span className="block text-xs text-cream/40">Agency account</span>
             </span>
-            <button onClick={onExit} className="text-cream/40 hover:text-cream" aria-label="Exit portal"><Icon name="logout" /></button>
+            <button onClick={onLogout || onExit} className="text-cream/40 hover:text-cream" aria-label="Log out"><Icon name="logout" /></button>
           </div>
         </div>
       </aside>
@@ -901,7 +1368,7 @@ export default function Agency({ onExit }) {
           <div className="ml-auto flex items-center gap-3">
             <button onClick={() => setDetailView('notifications')} className="relative w-10 h-10 rounded-full border border-mist/70 flex items-center justify-center text-forest hover:bg-cream-dark transition-colors" aria-label="Notifications">
               <Icon name="bell" />
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-earth border-2 border-cream" />
+              {unreadCount > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-earth text-cream text-[10px] font-semibold flex items-center justify-center border-2 border-cream">{unreadCount > 9 ? '9+' : unreadCount}</span>}
             </button>
             <button onClick={() => setDetailView('create-experience')} className="hidden md:flex items-center gap-2 px-4 py-2.5 rounded-full bg-earth text-cream text-sm font-semibold hover:bg-earth-light transition-colors">
               <Icon name="plus" className="w-4 h-4" />
@@ -913,7 +1380,7 @@ export default function Agency({ onExit }) {
         <div className="max-w-7xl mx-auto px-5 md:px-8 xl:px-12 py-8 md:py-12">
           <div className="flex items-end justify-between gap-5 mb-8">
             <div>
-              <p className="text-earth text-xs font-semibold tracking-widest uppercase mb-2">{PROFILE.eyebrow}</p>
+              <p className="text-earth text-xs font-semibold tracking-widest uppercase mb-2">Agency workspace</p>
               <h1 className="font-[var(--font-display)] text-forest text-3xl md:text-5xl font-light">{heading}</h1>
               <p className="text-bark/60 mt-2">{subheading}</p>
             </div>
@@ -924,9 +1391,9 @@ export default function Agency({ onExit }) {
           </div>
 
           {detailView ? (
-            <DetailedPage detail={detailView} onBack={() => setDetailView(null)} onNavigate={setDetailView} />
+            <DetailedPage detail={detailView} onBack={() => setDetailView(null)} onNavigate={setDetailView} onGoTo={goTo} onNotificationsChanged={() => setBell((n) => n + 1)} />
           ) : activeNav === 'Overview' ? (
-            <Overview onOpenDetail={setDetailView} />
+            <Overview onOpenDetail={setDetailView} onGoTo={goTo} />
           ) : (
             <WorkspacePage page={activeNav} onOpenDetail={setDetailView} />
           )}
@@ -935,3 +1402,4 @@ export default function Agency({ onExit }) {
     </div>
   );
 }
+
