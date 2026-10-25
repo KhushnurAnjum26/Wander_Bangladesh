@@ -20,8 +20,7 @@ const FACILITY_STYLE = {
     wellness: 'bg-teal-100 text-teal-700',
 };
 
-export default function RajshahiExperience() {
-    const division = rajshahi;
+export default function RajshahiExperience({ division = rajshahi }) {
     const [activityFilter, setActivityFilter] = useState('all');
     const [facilityFilter, setFacilityFilter] = useState('all');
 

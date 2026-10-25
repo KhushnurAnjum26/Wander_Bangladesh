@@ -20,8 +20,7 @@ const FACILITY_STYLE = {
     wellness: 'bg-teal-100 text-teal-700',
 };
 
-export default function KhulnaExperience() {
-    const division = khulna;
+export default function KhulnaExperience({ division = khulna }) {
     const [activityFilter, setActivityFilter] = useState('all');
     const [facilityFilter, setFacilityFilter] = useState('all');
 

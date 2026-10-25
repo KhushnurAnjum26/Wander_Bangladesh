@@ -16,8 +16,7 @@ const SECTIONS = [
     { id: 'facilities', label: 'Facilities' },
 ];
 
-export default function RajshahiOverview() {
-    const division = rajshahi;
+export default function RajshahiOverview({ division = rajshahi }) {
     const [activeSection, setActiveSection] = useState('overview');
     const [progress, setProgress] = useState(0);
 

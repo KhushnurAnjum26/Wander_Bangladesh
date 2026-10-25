@@ -16,8 +16,7 @@ const SECTIONS = [
     { id: 'facilities', label: 'Facilities' },
 ];
 
-export default function KhulnaOverview() {
-    const division = khulna;
+export default function KhulnaOverview({ division = khulna }) {
     const [activeSection, setActiveSection] = useState('overview');
     const [progress, setProgress] = useState(0);
 

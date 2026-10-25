@@ -18,6 +18,7 @@ const touristSpotSchema = new Schema({
   type: { type: String, enum: SPOT_TYPES, required: true },
   mapX: { type: Number, required: true },
   mapY: { type: Number, required: true },
+  details: str(), // long text shown in the "details" popup
 });
 
 const popularAreaSchema = new Schema({
@@ -25,6 +26,8 @@ const popularAreaSchema = new Schema({
   description: str(),
   image: str(),
   highlight: str(),
+  category: str(), // used by the filter tabs on Khulna / Rajshahi / Rangpur pages
+  details: str(),
 });
 
 const routeSchema = new Schema({
@@ -84,6 +87,7 @@ const divisionSchema = new Schema(
     restaurants: [restaurantSchema],
     activities: [activitySchema],
     facilities: [facilitySchema],
+    layout: { type: String, enum: ['standard', 'special'], default: 'standard' }, // which page design to use
     isPublished: { type: Boolean, default: false }, // false => "Coming soon", detail page hidden
     order: { type: Number, default: 0 },
   },

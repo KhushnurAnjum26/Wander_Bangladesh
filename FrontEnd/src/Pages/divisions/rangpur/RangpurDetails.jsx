@@ -11,8 +11,7 @@ const ROUTE_MODE = {
     boat: { label: 'By boat' },
 };
 
-export default function RangpurDetails() {
-    const division = rangpur;
+export default function RangpurDetails({ division = rangpur }) {
     return (
       <div className="max-w-7xl mx-auto px-6" style={{ '--accent': division.mapColor }}>
         {/* ROUTES & COST */}

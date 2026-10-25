@@ -7,7 +7,7 @@ export const SECTIONS = ['touristSpots', 'popularAreas', 'routes', 'restaurants'
 
 const SCALAR_FIELDS = [
   'name', 'tagline', 'description', 'heroImage', 'cardImage', 'mapColor',
-  'capital', 'area', 'population', 'elevation', 'tags', 'isPublished', 'order',
+  'capital', 'area', 'population', 'elevation', 'tags', 'layout', 'isPublished', 'order',
 ];
 
 const pick = (obj = {}, keys) =>
@@ -40,7 +40,7 @@ export const getAllDivisions = (query = {}) => {
     {
       $project: {
         _id: 0, id: 1, name: 1, tagline: 1, description: 1, cardImage: 1, mapColor: 1,
-        tags: 1, capital: 1, isPublished: 1,
+        tags: 1, capital: 1, layout: 1, isPublished: 1,
         counts: Object.fromEntries(SECTIONS.map((s) => [s, count(s)])),
       },
     },

@@ -185,6 +185,7 @@
         "notes": "24-hour emergency services"
       }
     ],
+    "layout": "standard",
     "isPublished": true,
     "order": 0
   },
@@ -373,6 +374,7 @@
         "cost": "Government rates"
       }
     ],
+    "layout": "standard",
     "isPublished": true,
     "order": 1
   },
@@ -559,6 +561,7 @@
         "cost": "Government rates"
       }
     ],
+    "layout": "standard",
     "isPublished": true,
     "order": 2
   },
@@ -584,53 +587,95 @@
       {
         "name": "Sundarbans",
         "description": "The world's largest mangrove forest, home to Bengal tigers, spotted deer, dolphins and tidal waterways.",
-        "mapX": 150,
-        "mapY": 305,
-        "image": "https://images.unsplash.com/photo-1781967204168-ec8e3d68c16f?w=1600&h=900&fit=crop&auto=format",
-        "type": "nature"
+        "mapX": 141,
+        "mapY": 406,
+        "image": "/images/divisions/sundarbans.jpg",
+        "type": "nature",
+        "details": "The Sundarbans is the world's largest mangrove forest and a UNESCO World Heritage Site, home to Bengal tigers, spotted deer, dolphins and many birds. It is explored by boat along tidal channels with a forest guide.\n\nNovember to February is the best time. Most trips start from Mongla, and forest permits and registered boats are required."
       },
       {
         "name": "Sixty Dome Mosque",
         "description": "A monumental 15th-century mosque in the UNESCO-listed historic Mosque City of Bagerhat.",
-        "mapX": 180,
-        "mapY": 260,
-        "image": "https://images.unsplash.com/photo-1667069254957-bf6961fd3fb5?w=1600&h=900&fit=crop&auto=format",
-        "type": "historical"
+        "mapX": 177,
+        "mapY": 364,
+        "image": "/images/divisions/sixtydome.jpg",
+        "type": "historical",
+        "details": "The Sixty Dome Mosque is a 15th-century brick mosque in Bagerhat, part of the UNESCO-listed Mosque City. Its large prayer hall is supported by rows of slender stone pillars and covered by many domes.\n\nVisit between November and February, ideally in the morning. It is in Bagerhat, about an hour from Khulna."
       },
       {
         "name": "Karamjal Wildlife Centre",
         "description": "An accessible Sundarbans introduction with forest trails, crocodiles and deer observation areas.",
-        "mapX": 165,
-        "mapY": 290,
-        "image": "https://images.unsplash.com/photo-1599074914978-2946b69e5a4a?w=1600&h=900&fit=crop&auto=format",
-        "type": "nature"
+        "mapX": 168,
+        "mapY": 383,
+        "image": "https://images.unsplash.com/photo-1781967204168-ec8e3d68c16f?w=1600&h=900&fit=crop&auto=format",
+        "type": "nature",
+        "details": "Karamjal is an easy introduction to the Sundarbans, with forest walkways, a crocodile breeding centre and deer observation areas.\n\nNovember to February is the best time. It is about 12 km from Mongla by boat, around 45 minutes. Forest permits and registered boats are required."
+      },
+      {
+        "name": "Hiron Point",
+        "description": "A Sundarbans stop known for spotted deer, tidal creeks and wide mangrove views.",
+        "mapX": 154,
+        "mapY": 422,
+        "image": "https://images.unsplash.com/photo-1608958435020-e8a7109ba809?w=1600&h=900&fit=crop&auto=format",
+        "type": "nature",
+        "details": "Hiron Point, also called Nilkamal, is a stop deep in the Sundarbans, known for spotted deer, tidal creeks and wide mangrove views. It is reached by boat as part of a Sundarbans trip.\n\nMost trips start from Mongla. Forest permits and registered boats are required, and November to February is the best time."
       }
     ],
     "popularAreas": [
       {
+        "name": "Sundarbans",
+        "description": "The world's largest mangrove forest, where spotted deer, tigers and dolphins live along tidal rivers and creeks.",
+        "image": "/images/divisions/sundarbans.jpg",
+        "highlight": "World's largest mangrove forest",
+        "category": "nature",
+        "details": "The Sundarbans is a vast mangrove forest on the coast of the Bay of Bengal, in the delta of the Ganges, Meghna and Brahmaputra rivers. It covers Khulna, Satkhira and Bagerhat districts of Bangladesh and part of West Bengal in India. About 6,016 sq km of the 10,000 sq km forest lies in Bangladesh, and it is the largest intact mangrove forest in the world and a UNESCO World Heritage Site.\n\nNovember to February is the best time. Trips usually start from Mongla and need forest permits and a registered boat."
+      },
+      {
+        "name": "Rupsha Khan Jahan Ali Bridge",
+        "description": "A long road bridge over the Rupsha River in Khulna, beautifully lit at night.",
+        "image": "/images/divisions/rupsha.jpg",
+        "highlight": "Rupsha River bridge at night",
+        "category": "cultural",
+        "details": "The Khan Jahan Ali Bridge, also called the Rupsha Bridge, crosses the Rupsha River near Khulna city and connects the south-west of the country by road. At night its lights reflect on the water and make a good viewpoint from the river bank.\n\nIt is close to Khulna city, so it is easy to visit on the way in or out of the division."
+      },
+      {
+        "name": "Sixty Dome Mosque",
+        "description": "A UNESCO-listed brick mosque in Bagerhat, built in the 15th century under Khan Jahan Ali.",
+        "image": "/images/divisions/sixtydome.jpg",
+        "highlight": "UNESCO Mosque City of Bagerhat",
+        "category": "historical",
+        "details": "The Sixty Dome Mosque (Shait Gombuj Masjid) in Bagerhat is the largest historic mosque in Bangladesh, built in the 15th century by Khan Jahan Ali and now part of a UNESCO World Heritage Site. Rows of brick domes sit on a long hall with many arched doorways.\n\nVisit between November and February for comfortable weather. Bagerhat is about an hour from Khulna by bus or private car, and the tomb of Khan Jahan Ali is nearby."
+      },
+      {
         "name": "Mongla",
         "description": "The main launch point for Sundarbans cruises and boats to Karamjal.",
         "image": "https://images.unsplash.com/photo-1714418903796-addc2facacd3?w=1600&h=900&fit=crop&auto=format",
-        "highlight": "Gateway to the mangrove forest"
-      },
-      {
-        "name": "Bagerhat",
-        "description": "A quiet heritage city filled with medieval mosques, tombs and freshwater tanks.",
-        "image": "https://images.unsplash.com/photo-1667069254957-bf6961fd3fb5?w=1600&h=900&fit=crop&auto=format",
-        "highlight": "UNESCO Mosque City"
+        "highlight": "Gateway to the mangrove forest",
+        "category": "adventure",
+        "details": "Mongla is a port town and the main starting point for Sundarbans trips. Boats to Karamjal and Harbaria leave from here, and many cruises begin at its river port.\n\nThe best months are November to February, when the weather is cooler and the forest is easier to explore. It is about 48 km from Khulna, roughly 1.5 hours by bus or private car. Forest permits and registered boats are required for the trips."
       },
       {
         "name": "Koyra",
-        "description": "A remote river landscape at the forest edge with community ecotourism and embankment villages.",
-        "image": "https://images.unsplash.com/photo-1599074914978-2946b69e5a4a?w=1600&h=900&fit=crop&auto=format",
-        "highlight": "Community-led Sundarbans experiences"
+        "description": "A river landscape at the forest edge with community ecotourism and embankment villages.",
+        "image": "https://images.unsplash.com/photo-1577624060070-ca1afe89ddad?w=1600&h=900&fit=crop&auto=format",
+        "highlight": "Community-led Sundarbans experiences",
+        "category": "cultural",
+        "details": "Koyra sits at the edge of the Sundarbans, with river villages, embankments and community-based tourism. A visit here is about slow river life: walking along the embankments, taking a community-led boat trip and seeing how local families live and fish beside the forest.\n\nNovember to March is the most comfortable time. You reach it by road from Khulna and then local transport. Travel time varies, so it is best to confirm locally before you go."
+      },
+      {
+        "name": "Shilaidaha Rabindra Kuthibari",
+        "description": "The riverside house in Kushtia where Rabindranath Tagore stayed while managing his family estate.",
+        "image": "https://images.unsplash.com/photo-1564034503-e7c9edcb420c?w=1600&h=900&fit=crop&auto=format",
+        "highlight": "Tagore's riverside house",
+        "category": "cultural",
+        "details": "Shilaidaha Rabindra Kuthibari is in Kumarkhali, Kushtia. Rabindranath Tagore stayed in this house while looking after his family's estate, and the surroundings are said to have inspired much of his writing.\n\nThe house is kept as a museum with a garden around it, and is a quiet stop for anyone interested in Bengali literature."
       }
     ],
     "routes": [
       {
         "from": "Dhaka",
         "to": "Khulna",
-        "distance": "271 km",
+        "distance": "270 km",
         "duration": "4–5 hours",
         "costUSD": "৳700–1,600",
         "type": "road",
@@ -657,18 +702,18 @@
     ],
     "restaurants": [
       {
-        "name": "Citylight Café",
-        "cuisine": "Bengali & Seafood",
+        "name": "Castle Salam",
+        "cuisine": "Bengali & Chinese",
         "priceRange": "$$",
-        "rating": 4.5,
-        "speciality": "Chingri malai curry and bhetki fry",
+        "rating": 4.3,
+        "speciality": "Local favourites and fish dishes",
         "location": "Khulna city"
       },
       {
-        "name": "Bagerhat Heritage Kitchen",
+        "name": "Bagerhat Local Eatery",
         "cuisine": "Traditional Bengali",
         "priceRange": "$",
-        "rating": 4.4,
+        "rating": 4.2,
         "speciality": "River fish curry and seasonal bhorta",
         "location": "Bagerhat"
       },
@@ -676,7 +721,7 @@
         "name": "Mongla Riverside Restaurant",
         "cuisine": "Seafood",
         "priceRange": "$$",
-        "rating": 4.3,
+        "rating": 4.1,
         "speciality": "Crab curry and grilled prawns",
         "location": "Mongla riverfront"
       }
@@ -688,8 +733,7 @@
         "duration": "2–3 days",
         "costUSD": "৳12,000–25,000",
         "difficulty": "Easy",
-        "description": "Cruise tidal channels with forest guides, watching deer, birds, dolphins and tiger signs.",
-        "icon": "🐅"
+        "description": "Cruise tidal channels with forest guides, watching deer, birds, dolphins and tiger signs."
       },
       {
         "name": "Mangrove Creek Canoe",
@@ -697,8 +741,7 @@
         "duration": "2 hours",
         "costUSD": "৳1,500",
         "difficulty": "Easy",
-        "description": "Enter narrow creeks by silent country boat at high tide.",
-        "icon": "🛶"
+        "description": "Enter narrow creeks by country boat at high tide."
       },
       {
         "name": "Bagerhat Heritage Tour",
@@ -706,8 +749,7 @@
         "duration": "Half day",
         "costUSD": "৳1,000",
         "difficulty": "Easy",
-        "description": "Visit the Sixty Dome Mosque, Khan Jahan Ali's tomb and historic water tanks.",
-        "icon": "🕌"
+        "description": "Visit the Sixty Dome Mosque, Khan Jahan Ali's tomb and historic water tanks."
       },
       {
         "name": "Birdwatching at Katka",
@@ -715,8 +757,7 @@
         "duration": "3 hours",
         "costUSD": "Included with cruise",
         "difficulty": "Moderate",
-        "description": "Walk designated forest trails and watch kingfishers, eagles and shorebirds.",
-        "icon": "🦅"
+        "description": "Walk designated forest trails and watch kingfishers, eagles and shorebirds."
       }
     ],
     "facilities": [
@@ -742,10 +783,12 @@
         "name": "Khulna Medical College Hospital",
         "type": "medical",
         "location": "Khulna city",
-        "cost": "Government rates"
+        "cost": "Government rates",
+        "notes": "24-hour emergency services"
       }
     ],
-    "isPublished": false,
+    "layout": "special",
+    "isPublished": true,
     "order": 3
   },
   {
@@ -753,8 +796,8 @@
     "name": "Rajshahi Division",
     "tagline": "Ancient Universities, Temple Cities & Mango Country",
     "description": "Rajshahi Division holds some of Bangladesh's richest archaeological and architectural treasures. Paharpur's Buddhist monastery, Puthia's temple complex, the Varendra Museum and the mango orchards along the Padma tell stories stretching back more than a thousand years.",
-    "heroImage": "https://images.unsplash.com/photo-1564034503-e7c9edcb420c?w=1600&h=900&fit=crop&auto=format",
-    "cardImage": "/images/divisions/puthia.jpg",
+    "heroImage": "/images/divisions/puthia.jpg",
+    "cardImage": "https://images.unsplash.com/photo-1577624060070-ca1afe89ddad?w=1600&h=900&fit=crop&auto=format",
     "mapColor": "#4a2865",
     "tags": [
       "Archaeology",
@@ -769,48 +812,66 @@
     "elevation": "18–40m",
     "touristSpots": [
       {
-        "name": "Somapura Mahavihara, Paharpur",
-        "description": "The ruins of a vast 8th-century Buddhist monastery and a UNESCO World Heritage Site.",
-        "mapX": 125,
-        "mapY": 165,
-        "image": "https://images.unsplash.com/photo-1564034503-e7c9edcb420c?w=1600&h=900&fit=crop&auto=format",
-        "type": "historical"
-      },
-      {
         "name": "Puthia Temple Complex",
-        "description": "Bangladesh's finest collection of historic Hindu temples around a former royal estate.",
-        "mapX": 145,
-        "mapY": 190,
-        "image": "https://images.unsplash.com/photo-1564034503-e7c9edcb420c?w=1600&h=900&fit=crop&auto=format",
-        "type": "cultural"
+        "description": "One of Bangladesh's finest groups of historic Hindu temples, with tall spired temples and detailed terracotta carvings beside a calm pond.",
+        "mapX": 128,
+        "mapY": 246,
+        "image": "/images/divisions/puthia.jpg",
+        "type": "cultural",
+        "details": "The Puthia Temple Complex is one of the finest groups of historic Hindu temples in Bangladesh, built around the old Puthia Raj estate. The temples are known for their detailed terracotta carvings, and the tall spired temples reflected in the pond beside them are among the most photographed sights in the region.\n\nWinter, from November to February, is the best time for a slow walk around the complex. It is about 32 km from Rajshahi city, roughly 45 minutes by bus on the Dhaka–Rajshahi highway."
       },
       {
         "name": "Varendra Research Museum",
-        "description": "The country's oldest museum, renowned for sculpture, manuscripts and regional archaeology.",
-        "mapX": 120,
-        "mapY": 205,
-        "image": "https://images.unsplash.com/photo-1564034503-e7c9edcb420c?w=1600&h=900&fit=crop&auto=format",
-        "type": "historical"
+        "description": "One of the country's oldest museums, known for sculptures, inscriptions, manuscripts and archaeological finds from northern Bengal.",
+        "mapX": 104,
+        "mapY": 229,
+        "image": "/images/divisions/varendra.jpg",
+        "type": "historical",
+        "details": "The Varendra Research Museum in Rajshahi city is one of the oldest museums in Bangladesh. It keeps stone and metal sculptures, inscriptions, coins, manuscripts and archaeological finds from the Varendra region of northern Bengal, in a white building with arched windows and a green garden.\n\nIt fits well into a day in Rajshahi city, along with the Padma riverbank. Opening days and hours can change, so check locally before you go."
+      },
+      {
+        "name": "Padma River Bank",
+        "description": "A popular place in Rajshahi city to enjoy beautiful sunsets, fresh air and peaceful riverside views.",
+        "mapX": 92,
+        "mapY": 238,
+        "image": "/images/divisions/padmabank.jpg",
+        "type": "nature",
+        "details": "The Padma River bank in Rajshahi city is a popular place to enjoy beautiful sunsets, fresh air and peaceful riverside views. Families and friends gather here in the evening to walk along the water and watch the sun go down over the wide river.\n\nLate afternoon to sunset is the best time, and October to March is the most comfortable season. It is in the city itself, so it is easy to reach by rickshaw."
+      },
+      {
+        "name": "Shaheed A. H. M. Kamaruzzaman Central Park & Zoo",
+        "description": "Recreation and nature: a popular park with green spaces, trees and a zoo, great for families and friends to relax together.",
+        "mapX": 92,
+        "mapY": 221,
+        "image": "/images/divisions/kamaruzzaman.jpg",
+        "type": "nature",
+        "details": "Shaheed A. H. M. Kamaruzzaman Central Park and Zoo in Rajshahi city is a popular place for recreation and nature. The park has green open spaces, shady trees and a zoo, and it is a great place for families and friends to relax and spend time together.\n\nThe cooler months, from October to March, are the most pleasant, and mornings or late afternoons are best for walking. Entry rules and ticket prices can change, so check locally."
       }
     ],
     "popularAreas": [
       {
-        "name": "Rajshahi City",
-        "description": "A calm riverside city celebrated for silk, mangoes, universities and the Padma embankment.",
-        "image": "https://images.unsplash.com/photo-1577624060070-ca1afe89ddad?w=1600&h=900&fit=crop&auto=format",
-        "highlight": "Padma sunsets and silk shopping"
+        "name": "Puthia Temple Complex",
+        "description": "One of Bangladesh's finest groups of historic Hindu temples, with tall spired temples and detailed terracotta carvings beside a calm pond.",
+        "image": "/images/divisions/puthia.jpg",
+        "highlight": "Terracotta temple group",
+        "category": "cultural",
+        "details": "The Puthia Temple Complex is one of the finest groups of historic Hindu temples in Bangladesh, built around the old Puthia Raj estate. The temples are known for their detailed terracotta carvings, and the tall spired temples reflected in the pond beside them are among the most photographed sights in the region.\n\nWinter, from November to February, is the best time for a slow walk around the complex. It is about 32 km from Rajshahi city, roughly 45 minutes by bus on the Dhaka–Rajshahi highway."
       },
       {
-        "name": "Puthia",
-        "description": "A compact heritage town of ornate terracotta temples and palace ponds.",
-        "image": "https://images.unsplash.com/photo-1564034503-e7c9edcb420c?w=1600&h=900&fit=crop&auto=format",
-        "highlight": "Bangladesh's most impressive temple group"
+        "name": "Padma River Bank",
+        "description": "A popular place in Rajshahi city to enjoy beautiful sunsets, fresh air and peaceful riverside views.",
+        "image": "/images/divisions/padmabank.jpg",
+        "highlight": "Padma sunsets",
+        "category": "nature",
+        "details": "The Padma River bank in Rajshahi city is a popular place to enjoy beautiful sunsets, fresh air and peaceful riverside views. Families and friends gather here in the evening to walk along the water and watch the sun go down over the wide river.\n\nLate afternoon to sunset is the best time, and October to March is the most comfortable season. It is in the city itself, so it is easy to reach by rickshaw."
       },
       {
-        "name": "Naogaon",
-        "description": "A rural district of rice fields, archaeological sites and traditional village life.",
-        "image": "https://images.unsplash.com/photo-1577624060070-ca1afe89ddad?w=1600&h=900&fit=crop&auto=format",
-        "highlight": "Gateway to Paharpur"
+        "name": "Varendra Research Museum",
+        "description": "One of the country's oldest museums, known for sculptures, inscriptions, manuscripts and archaeological finds from northern Bengal.",
+        "image": "/images/divisions/varendra.jpg",
+        "highlight": "Oldest museum in the region",
+        "category": "historical",
+        "details": "The Varendra Research Museum in Rajshahi city is one of the oldest museums in Bangladesh. It keeps stone and metal sculptures, inscriptions, coins, manuscripts and archaeological finds from the Varendra region of northern Bengal, in a white building with arched windows and a green garden.\n\nIt fits well into a day in Rajshahi city, along with the Padma riverbank. Opening days and hours can change, so check locally before you go."
       }
     ],
     "routes": [
@@ -839,7 +900,7 @@
         "duration": "2.5 hours",
         "costUSD": "৳250–2,500",
         "type": "road",
-        "notes": "Best combined with Mahasthangarh on a longer route"
+        "notes": "Best combined with a longer day trip"
       }
     ],
     "restaurants": [
@@ -847,23 +908,23 @@
         "name": "Nanking Darbar Hall",
         "cuisine": "Bengali & Mughlai",
         "priceRange": "$$",
-        "rating": 4.5,
-        "speciality": "Mutton kacchi and local mango desserts",
+        "rating": 4.3,
+        "speciality": "Mutton kacchi and local dishes",
         "location": "Rajshahi city"
       },
       {
         "name": "Padma Garden Food Court",
         "cuisine": "Bengali Street Food",
         "priceRange": "$",
-        "rating": 4.3,
+        "rating": 4.2,
         "speciality": "Fuchka, grilled fish and tea",
         "location": "Padma riverfront"
       },
       {
-        "name": "Puthia Rajbari Kitchen",
+        "name": "Puthia Local Kitchen",
         "cuisine": "Traditional Bengali",
         "priceRange": "$",
-        "rating": 4.4,
+        "rating": 4.1,
         "speciality": "Seasonal vegetables and freshwater fish",
         "location": "Puthia"
       }
@@ -875,8 +936,7 @@
         "duration": "3 hours",
         "costUSD": "৳800",
         "difficulty": "Easy",
-        "description": "Explore terracotta temples, palace grounds and historic ponds with a local guide.",
-        "icon": "🏛️"
+        "description": "Explore terracotta temples, palace grounds and historic ponds with a local guide."
       },
       {
         "name": "Paharpur Archaeology Tour",
@@ -884,8 +944,7 @@
         "duration": "3 hours",
         "costUSD": "৳500",
         "difficulty": "Easy",
-        "description": "Study the great monastery plan, terracotta plaques and site museum.",
-        "icon": "🏺"
+        "description": "Study the great monastery plan, terracotta plaques and site museum."
       },
       {
         "name": "Mango Orchard Visit",
@@ -893,8 +952,7 @@
         "duration": "2 hours",
         "costUSD": "৳600",
         "difficulty": "Easy",
-        "description": "Visit during May and June for orchard walks and tastings of famous local varieties.",
-        "icon": "🥭"
+        "description": "Visit during May and June for orchard walks and tastings of famous local varieties."
       },
       {
         "name": "Padma River Sunset",
@@ -902,8 +960,7 @@
         "duration": "1.5 hours",
         "costUSD": "৳400",
         "difficulty": "Easy",
-        "description": "Take a small boat from the embankment as the sun drops over the wide Padma.",
-        "icon": "🛶"
+        "description": "Take a small boat from the embankment as the sun drops over the wide Padma."
       }
     ],
     "facilities": [
@@ -920,19 +977,21 @@
         "cost": "Included with entry"
       },
       {
-        "name": "Shah Makhdum Mazar",
+        "name": "Shah Makhdum Dargah",
         "type": "religious",
-        "location": "Rajshahi riverfront",
+        "location": "Rajshahi city",
         "cost": "Free"
       },
       {
         "name": "Rajshahi Medical College Hospital",
         "type": "medical",
         "location": "Rajshahi city",
-        "cost": "Government rates"
+        "cost": "Government rates",
+        "notes": "24-hour emergency services"
       }
     ],
-    "isPublished": false,
+    "layout": "special",
+    "isPublished": true,
     "order": 4
   },
   {
@@ -940,8 +999,8 @@
     "name": "Rangpur Division",
     "tagline": "Royal Palaces, River Plains & Northern Heritage",
     "description": "Rangpur Division is a landscape of broad rivers, winter fields, archaeological sites and remarkable architecture. Tajhat Palace, Kantajew Temple and the Teesta Barrage anchor journeys through Bangladesh's far north.",
-    "heroImage": "https://images.unsplash.com/photo-1577624060070-ca1afe89ddad?w=1600&h=900&fit=crop&auto=format",
-    "cardImage": "/images/divisions/tajhat.jpg",
+    "heroImage": "/images/divisions/tajhat.jpg",
+    "cardImage": "https://images.unsplash.com/photo-1564034503-e7c9edcb420c?w=1600&h=900&fit=crop&auto=format",
     "mapColor": "#2d5a3c",
     "tags": [
       "Palaces",
@@ -956,47 +1015,65 @@
     "touristSpots": [
       {
         "name": "Tajhat Palace",
-        "description": "A stately early-20th-century palace with a grand staircase, museum galleries and landscaped grounds.",
-        "mapX": 160,
-        "mapY": 75,
-        "image": "https://images.unsplash.com/photo-1564034503-e7c9edcb420c?w=1600&h=900&fit=crop&auto=format",
-        "type": "historical"
+        "description": "One of the most famous historical landmarks in Rangpur, known for its beautiful architecture and grand staircase. Today it is a museum of the region's history and heritage.",
+        "mapX": 150,
+        "mapY": 162,
+        "image": "/images/divisions/tajhat.jpg",
+        "type": "historical",
+        "details": "Tajhat Palace is one of the most famous historical landmarks in Rangpur, Bangladesh. It is known for its beautiful architecture, grand staircase and impressive design. Today the palace serves as a museum where visitors can learn about the region's history and cultural heritage.\n\nOctober to March is the most comfortable time, and the gardens look best in the cooler months. It is in Rangpur city and easy to reach by rickshaw or local transport. Opening days and ticket prices can change, so check locally."
       },
       {
-        "name": "Kantajew Temple",
-        "description": "An exquisite terracotta Hindu temple covered in detailed scenes from epic and everyday life.",
-        "mapX": 130,
-        "mapY": 60,
-        "image": "https://images.unsplash.com/photo-1564034503-e7c9edcb420c?w=1600&h=900&fit=crop&auto=format",
-        "type": "cultural"
+        "name": "Vinnya Jagat Amusement Park",
+        "description": "A popular amusement park near Rangpur city with rides, entertainment facilities and attractions for all ages.",
+        "mapX": 168,
+        "mapY": 170,
+        "image": "/images/divisions/vinnyajagat.jpg",
+        "type": "adventure",
+        "details": "Vinnya Jagat is a popular amusement park near Rangpur city. It offers various rides, entertainment facilities and attractions for visitors of different ages, and it is an enjoyable destination for families and friends who want to spend quality time together during holidays.\n\nHolidays are the busiest days, so a weekday visit is quieter. Ticket prices and ride timings can change, so check locally before you go."
       },
       {
-        "name": "Teesta Barrage",
-        "description": "A major river engineering landmark surrounded by open northern landscapes and seasonal birdlife.",
-        "mapX": 190,
-        "mapY": 90,
-        "image": "https://images.unsplash.com/photo-1599074914978-2946b69e5a4a?w=1600&h=900&fit=crop&auto=format",
-        "type": "nature"
+        "name": "Carmichael College",
+        "description": "One of the oldest and most renowned educational institutions in northern Bangladesh, known for its historic architecture and spacious campus.",
+        "mapX": 132,
+        "mapY": 154,
+        "image": "/images/divisions/carmichael.jpg",
+        "type": "historical",
+        "details": "Carmichael College is one of the oldest and most renowned educational institutions in northern Bangladesh. Established in 1916, it is famous for its historic architecture, spacious campus and contribution to education. The college has played an important role in developing generations of students and remains a significant part of Rangpur's educational heritage.\n\nIt is in Rangpur city, so it is easy to combine with a visit to Tajhat Palace. It is a working college, so visiting hours can vary and it is best to check locally."
+      },
+      {
+        "name": "Chikli Water Park",
+        "description": "A popular recreation spot in Rangpur with scenic water views and a relaxing atmosphere for walks, photos and family time.",
+        "mapX": 174,
+        "mapY": 152,
+        "image": "/images/divisions/chikli.jpg",
+        "type": "nature",
+        "details": "Chikli Water Park is a popular recreational destination in Rangpur. It is known for its scenic surroundings, water views and relaxing atmosphere. Visitors often come here to walk around, enjoy nature, take photographs and spend leisure time with family and friends.\n\nLate afternoon is a pleasant time for a visit. Entry rules and ticket prices can change, so check locally."
       }
     ],
     "popularAreas": [
       {
-        "name": "Rangpur City",
-        "description": "A relaxed northern city with Tajhat Palace, Carmichael College and tree-lined neighbourhoods.",
-        "image": "https://images.unsplash.com/photo-1564034503-e7c9edcb420c?w=1600&h=900&fit=crop&auto=format",
-        "highlight": "Palace architecture and regional museums"
+        "name": "Tajhat Palace",
+        "description": "One of the most famous historical landmarks in Rangpur, known for its beautiful architecture, grand staircase and impressive design.",
+        "image": "/images/divisions/tajhat.jpg",
+        "highlight": "Grand staircase and regional museum",
+        "category": "historical",
+        "details": "Tajhat Palace is one of the most famous historical landmarks in Rangpur, Bangladesh. It is known for its beautiful architecture, grand staircase and impressive design. Today the palace serves as a museum where visitors can learn about the region's history and cultural heritage.\n\nOctober to March is the most comfortable time, and the gardens look best in the cooler months. It is in Rangpur city and easy to reach by rickshaw or local transport. Opening days and ticket prices can change, so check locally."
       },
       {
-        "name": "Dinajpur",
-        "description": "A historic district of temples, old estates and productive agricultural countryside.",
-        "image": "https://images.unsplash.com/photo-1577624060070-ca1afe89ddad?w=1600&h=900&fit=crop&auto=format",
-        "highlight": "Kantajew Temple and Ramsagar"
+        "name": "Vinnya Jagat Amusement Park",
+        "description": "A popular amusement park near Rangpur city with rides, entertainment facilities and attractions for all ages.",
+        "image": "/images/divisions/vinnyajagat.jpg",
+        "highlight": "Rides and family fun",
+        "category": "adventure",
+        "details": "Vinnya Jagat is a popular amusement park near Rangpur city. It offers various rides, entertainment facilities and attractions for visitors of different ages, and it is an enjoyable destination for families and friends who want to spend quality time together during holidays.\n\nHolidays are the busiest days, so a weekday visit is quieter. Ticket prices and ride timings can change, so check locally before you go."
       },
       {
-        "name": "Nilphamari",
-        "description": "River plains and rural landscapes near the Teesta Barrage and northern rail heritage.",
-        "image": "https://images.unsplash.com/photo-1599074914978-2946b69e5a4a?w=1600&h=900&fit=crop&auto=format",
-        "highlight": "Teesta views and winter birding"
+        "name": "Carmichael College",
+        "description": "One of the oldest and most renowned educational institutions in northern Bangladesh, known for its historic architecture and spacious campus.",
+        "image": "/images/divisions/carmichael.jpg",
+        "highlight": "Historic campus since 1916",
+        "category": "historical",
+        "details": "Carmichael College is one of the oldest and most renowned educational institutions in northern Bangladesh. Established in 1916, it is famous for its historic architecture, spacious campus and contribution to education. The college has played an important role in developing generations of students and remains a significant part of Rangpur's educational heritage.\n\nIt is in Rangpur city, so it is easy to combine with a visit to Tajhat Palace. It is a working college, so visiting hours can vary and it is best to check locally."
       }
     ],
     "routes": [
@@ -1030,26 +1107,26 @@
     ],
     "restaurants": [
       {
-        "name": "Rangpur Dining",
+        "name": "Rangpur Local Dining",
         "cuisine": "Northern Bengali",
         "priceRange": "$",
-        "rating": 4.4,
-        "speciality": "Duck curry, rice and seasonal vegetables",
+        "rating": 4.2,
+        "speciality": "Rice, vegetables and local curries",
         "location": "Rangpur city"
       },
       {
-        "name": "Dinajpur Food Village",
+        "name": "Dinajpur Local Eatery",
         "cuisine": "Bengali",
         "priceRange": "$$",
-        "rating": 4.3,
+        "rating": 4.2,
         "speciality": "Kataribhog rice and freshwater fish",
         "location": "Dinajpur"
       },
       {
-        "name": "Tajhat Café",
+        "name": "Tajhat Area Café",
         "cuisine": "Café & Snacks",
         "priceRange": "$",
-        "rating": 4.2,
+        "rating": 4,
         "speciality": "Tea, pitha and local sweets",
         "location": "Near Tajhat Palace"
       }
@@ -1061,8 +1138,7 @@
         "duration": "2 hours",
         "costUSD": "৳200",
         "difficulty": "Easy",
-        "description": "Tour the palace museum and learn about the region's zamindar history.",
-        "icon": "🏛️"
+        "description": "Tour the palace museum and learn about the region's zamindar history."
       },
       {
         "name": "Kantajew Terracotta Study",
@@ -1070,8 +1146,7 @@
         "duration": "2 hours",
         "costUSD": "৳500",
         "difficulty": "Easy",
-        "description": "Explore the temple's thousands of carved terracotta panels with a guide.",
-        "icon": "🛕"
+        "description": "Explore the temple's carved terracotta panels with a guide."
       },
       {
         "name": "Teesta Birdwatching",
@@ -1079,8 +1154,7 @@
         "duration": "3 hours",
         "costUSD": "৳700",
         "difficulty": "Easy",
-        "description": "Look for winter waterbirds along river chars and irrigation channels.",
-        "icon": "🦅"
+        "description": "Look for winter waterbirds along river chars and irrigation channels."
       },
       {
         "name": "Village Bicycle Tour",
@@ -1088,8 +1162,7 @@
         "duration": "3 hours",
         "costUSD": "৳800",
         "difficulty": "Moderate",
-        "description": "Ride through mustard fields, bamboo villages and local markets.",
-        "icon": "🚲"
+        "description": "Ride through mustard fields, bamboo villages and local markets."
       }
     ],
     "facilities": [
@@ -1115,10 +1188,12 @@
         "name": "Rangpur Medical College Hospital",
         "type": "medical",
         "location": "Rangpur city",
-        "cost": "Government rates"
+        "cost": "Government rates",
+        "notes": "24-hour emergency services"
       }
     ],
-    "isPublished": false,
+    "layout": "special",
+    "isPublished": true,
     "order": 5
   },
   {
@@ -1304,6 +1379,7 @@
         "cost": "Government rates"
       }
     ],
+    "layout": "standard",
     "isPublished": true,
     "order": 6
   },
@@ -1490,6 +1566,7 @@
         "cost": "Government rates"
       }
     ],
+    "layout": "standard",
     "isPublished": true,
     "order": 7
   }

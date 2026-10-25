@@ -48,11 +48,26 @@ registerHooks({
   },
 });
 
-const { divisions } = await import(pathToFileURL(path.join(FRONT, 'src', 'data', 'bangladesh.js')).href);
+const load = (rel) => import(pathToFileURL(path.join(FRONT, 'src', ...rel.split('/'))).href);
+const { divisions } = await load('data/bangladesh.js');
+
+// Khulna, Rajshahi and Rangpur have their own, richer data files (extra spots, "details", "category").
+// Those replace the short versions in bangladesh.js.
+const SPECIAL = ['khulna', 'rajshahi', 'rangpur'];
+const special = {};
+for (const id of SPECIAL) {
+  const mod = await load(`data/divisions/${id}.jsx`);
+  special[id] = mod[id];
+}
 
 // Divisions that get a detail page. Change this list as teammates finish theirs.
-const published = ['dhaka', 'chattogram', 'sylhet', 'mymensingh', 'barishal'];
-const out = divisions.map((d, i) => ({ ...d, isPublished: published.includes(d.id), order: i }));
+const published = ['dhaka', 'chattogram', 'sylhet', 'mymensingh', 'barishal', ...SPECIAL];
+const out = divisions.map((d, i) => ({
+  ...(special[d.id] || d),
+  layout: SPECIAL.includes(d.id) ? 'special' : 'standard', // which page design the frontend uses
+  isPublished: published.includes(d.id),
+  order: i,
+}));
 
 fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 for (const [name, src] of copies) fs.copyFileSync(src, path.join(PUBLIC_DIR, name));

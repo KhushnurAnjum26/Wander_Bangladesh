@@ -20,8 +20,7 @@ const TYPE_STYLE = {
 };
 const VISIBLE = 3; // how many cards show before "See more"
 
-export default function RajshahiMap() {
-    const division = rajshahi;
+export default function RajshahiMap({ division = rajshahi }) {
     const [selectedSpot, setSelectedSpot] = useState(division.touristSpots[0]?.name ?? null);
     const [spotFilter, setSpotFilter] = useState('all');
     const [areaFilter, setAreaFilter] = useState('all');

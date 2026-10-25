@@ -3,7 +3,7 @@ import { api } from './config/api';
 import Navbar from './components/Navbar';
 import Home from './Pages/Home';
 import Divisions from './Pages/Divisions';
-import DivisionDetail from './Pages/DivisionDetails';
+import DivisionPage from './Pages/DivisionPage';
 import Admin from './Pages/Dashboards/Admin';
 import Agency from './Pages/Dashboards/Agency';
 import Traveller from './Pages/Dashboards/Traveller';
@@ -106,7 +106,7 @@ function App() {
 
       {page === 'home' && <Home onNavigate={navigate} />}
       {page === 'divisions' && <Divisions onNavigate={navigate} />}
-      {page === 'detail' && <DivisionDetail divisionId={selectedDivision} onNavigate={navigate} />}
+      {page === 'detail' && <DivisionPage divisionId={selectedDivision} onNavigate={navigate} />}
     </div>
   );
 }
