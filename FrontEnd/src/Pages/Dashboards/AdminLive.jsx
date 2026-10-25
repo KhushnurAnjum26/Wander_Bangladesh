@@ -200,7 +200,19 @@ export function LiveBookings() {
 // ───────── PAYOUTS / PAYMENTS ─────────
 export function LivePayments() {
   const [status, setStatus] = useState('');
-  const { rows, loading, error } = useList(`/admin/payments?status=${status}&limit=50`, [status]);
+  const { rows, loading, error, reload } = useList(`/admin/payments?status=${status}&limit=50`, [status]);
+
+  const refund = async (p) => {
+    const note = window.prompt(`Refund ${taka(p.amount)} to ${p.user?.name || 'traveller'}? Enter a reason:`);
+    if (note === null) return;
+    const manual = !window.confirm('Send the refund through SSLCommerz?\n\nOK = refund via gateway\nCancel = I refunded manually (cash/bank), just record it');
+    try {
+      await api(`/admin/payments/${p._id}/refund`, { method: 'POST', body: { note, manual } });
+      reload();
+    } catch (e) {
+      alert(e.message);
+    }
+  };
   const total = rows.filter((p) => p.status === 'success').reduce((s, p) => s + p.amount, 0);
 
   return (
@@ -217,17 +229,19 @@ export function LivePayments() {
           </div>
         ))}
       </div>
+      <AgencyEarnings />
       <Box>
         <div className="px-6 py-4 border-b border-mist/50">
           <Chips value={status} onChange={setStatus} options={[
             { label: 'All', value: '' }, { label: 'Success', value: 'success' },
             { label: 'Initiated', value: 'initiated' }, { label: 'Failed', value: 'failed' },
+            { label: 'Refunded', value: 'refunded' },
           ]} />
         </div>
         {loading ? <Msg>Loading…</Msg> : error ? <Msg>{error}</Msg> : rows.length === 0 ? <Msg>No payments yet — they appear once the Payments module is built</Msg> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead><tr><Th>Transaction</Th><Th>User</Th><Th>Method</Th><Th>Amount</Th><Th>Date</Th><Th right>Status</Th></tr></thead>
+              <thead><tr><Th>Transaction</Th><Th>User</Th><Th>Method</Th><Th>Amount</Th><Th>Date</Th><Th>Status</Th><Th right>Action</Th></tr></thead>
               <tbody>
                 {rows.map((p) => (
                   <tr key={p._id} className="border-t border-mist/40">
@@ -236,7 +250,12 @@ export function LivePayments() {
                     <td>{p.method || '—'}</td>
                     <td className="font-semibold">{taka(p.amount)}</td>
                     <td>{date(p.createdAt)}</td>
-                    <td className="text-right pr-6"><Pill tone={toneFor(p.status)}>{p.status}</Pill></td>
+                    <td><Pill tone={toneFor(p.status)}>{p.status}</Pill></td>
+                    <td className="text-right pr-6">
+                      {p.status === 'success'
+                        ? <button onClick={() => refund(p)} className="text-xs font-semibold text-red-600">Refund</button>
+                        : p.status === 'refunded' ? <span className="text-xs text-bark/40">{p.refundNote || 'Refunded'}</span> : null}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -248,13 +267,48 @@ export function LivePayments() {
   );
 }
 
-// ───────── CONTENT: packages + divisions ─────────
+function AgencyEarnings() {
+  const [data, setData] = useState(null);
+  useEffect(() => { api('/admin/earnings').then(setData).catch(() => setData({ items: [] })); }, []);
+  if (!data) return <Box><Msg>Loading earnings…</Msg></Box>;
+
+  return (
+    <Box>
+      <div className="px-6 py-4 border-b border-mist/50 flex justify-between items-center">
+        <h3 className="font-[var(--font-display)] text-lg font-semibold text-forest">Agency earnings</h3>
+        <span className="text-xs text-bark/50">Platform commission: {Math.round((data.commissionRate || 0) * 100)}%</span>
+      </div>
+      {data.items.length === 0 ? <Msg>No paid bookings yet</Msg> : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[640px]">
+            <thead><tr><Th>Agency</Th><Th>Payments</Th><Th>Gross</Th><Th>Commission</Th><Th right>Agency payout</Th></tr></thead>
+            <tbody>
+              {data.items.map((a) => (
+                <tr key={a.agencyId} className="border-t border-mist/40">
+                  <td className="pl-6 py-3 font-medium text-forest">{a.name}<span className="block text-xs text-bark/40">{a.email}</span></td>
+                  <td>{a.payments}</td>
+                  <td>{taka(a.gross)}</td>
+                  <td className="text-earth">{taka(a.commission)}</td>
+                  <td className="text-right pr-6 font-semibold">{taka(a.payout)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Box>
+  );
+}
+
+// ───────── CONTENT: packages + divisions + reviews ─────────
 export function LiveContent() {
   const [tab, setTab] = useState('packages');
   return (
     <div className="space-y-4">
-      <Chips value={tab} onChange={setTab} options={[{ label: 'Packages', value: 'packages' }, { label: 'Divisions', value: 'divisions' }]} />
-      {tab === 'packages' ? <PackagesPanel /> : <DivisionsPanel />}
+      <Chips value={tab} onChange={setTab} options={[
+        { label: 'Packages', value: 'packages' }, { label: 'Divisions', value: 'divisions' }, { label: 'Reviews', value: 'reviews' },
+      ]} />
+      {tab === 'packages' ? <PackagesPanel /> : tab === 'divisions' ? <DivisionsPanel /> : <ReviewsPanel />}
     </div>
   );
 }
@@ -341,6 +395,99 @@ function DivisionsPanel() {
         </div>
       ))}
     </Box>
+  );
+}
+
+function ReviewsPanel() {
+  const [maxRating, setMaxRating] = useState('');
+  const { rows, loading, error, reload } = useList(`/admin/reviews?limit=50${maxRating ? `&maxRating=${maxRating}` : ''}`, [maxRating]);
+
+  const remove = async (r) => {
+    if (!window.confirm('Delete this review? The package rating will be recalculated.')) return;
+    await api(`/admin/reviews/${r._id}`, { method: 'DELETE' });
+    reload();
+  };
+
+  return (
+    <Box>
+      <div className="px-6 py-4 border-b border-mist/50">
+        <Chips value={maxRating} onChange={setMaxRating} options={[
+          { label: 'All reviews', value: '' }, { label: '★ 2 or lower', value: '2' }, { label: '★ 1 only', value: '1' },
+        ]} />
+      </div>
+      {loading ? <Msg>Loading…</Msg> : error ? <Msg>{error}</Msg> : rows.length === 0 ? <Msg>No reviews yet</Msg> : rows.map((r) => (
+        <div key={r._id} className="px-6 py-4 flex gap-4 items-start justify-between border-b border-mist/40 last:border-0">
+          <div className="min-w-0">
+            <p className="font-semibold text-forest">
+              <span className="text-earth">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span> · {r.package?.title || 'Deleted package'}
+            </p>
+            <p className="text-sm text-bark/70 mt-1">{r.comment || <em className="text-bark/40">No comment</em>}</p>
+            <p className="text-xs text-bark/40 mt-1">by {r.user?.name || 'unknown'} · {date(r.createdAt)}</p>
+          </div>
+          <button onClick={() => remove(r)} className="text-xs font-semibold text-red-600 flex-shrink-0">Delete</button>
+        </div>
+      ))}
+    </Box>
+  );
+}
+
+// ───────── SETTINGS: profile + password ─────────
+export function AdminSettings({ user, onUserUpdate }) {
+  const [name, setName] = useState(user?.name || '');
+  const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirm: '' });
+  const [msg, setMsg] = useState({ profile: '', password: '' });
+
+  const saveProfile = async (e) => {
+    e.preventDefault();
+    try {
+      const updated = await api('/auth/profile', { method: 'PATCH', body: { name } });
+      onUserUpdate?.(updated);
+      setMsg((m) => ({ ...m, profile: '✅ Name updated' }));
+    } catch (err) { setMsg((m) => ({ ...m, profile: `❌ ${err.message}` })); }
+  };
+
+  const savePassword = async (e) => {
+    e.preventDefault();
+    if (pw.newPassword !== pw.confirm) return setMsg((m) => ({ ...m, password: '❌ New passwords do not match' }));
+    try {
+      await api('/auth/password', { method: 'PATCH', body: { currentPassword: pw.currentPassword, newPassword: pw.newPassword } });
+      setPw({ currentPassword: '', newPassword: '', confirm: '' });
+      setMsg((m) => ({ ...m, password: '✅ Password changed' }));
+    } catch (err) { setMsg((m) => ({ ...m, password: `❌ ${err.message}` })); }
+  };
+
+  const input = 'w-full border border-mist rounded-lg px-3 py-2.5 text-sm bg-cream';
+  return (
+    <div className="grid lg:grid-cols-2 gap-6">
+      <Box>
+        <form onSubmit={saveProfile} className="p-6 space-y-4">
+          <h3 className="font-[var(--font-display)] text-lg font-semibold text-forest">Profile</h3>
+          <div>
+            <label className="text-xs text-bark/50">Name</label>
+            <input value={name} onChange={(e) => setName(e.target.value)} className={input} />
+          </div>
+          <div>
+            <label className="text-xs text-bark/50">Email</label>
+            <input value={user?.email || ''} disabled className={`${input} opacity-60`} />
+          </div>
+          {msg.profile && <p className="text-sm">{msg.profile}</p>}
+          <button className="px-5 py-2.5 rounded-full bg-forest text-cream text-sm font-semibold">Save name</button>
+        </form>
+      </Box>
+      <Box>
+        <form onSubmit={savePassword} className="p-6 space-y-4">
+          <h3 className="font-[var(--font-display)] text-lg font-semibold text-forest">Change password</h3>
+          {[['currentPassword', 'Current password'], ['newPassword', 'New password (min 6)'], ['confirm', 'Confirm new password']].map(([k, label]) => (
+            <div key={k}>
+              <label className="text-xs text-bark/50">{label}</label>
+              <input type="password" required value={pw[k]} onChange={(e) => setPw({ ...pw, [k]: e.target.value })} className={input} />
+            </div>
+          ))}
+          {msg.password && <p className="text-sm">{msg.password}</p>}
+          <button className="px-5 py-2.5 rounded-full bg-earth text-cream text-sm font-semibold">Change password</button>
+        </form>
+      </Box>
+    </div>
   );
 }
 

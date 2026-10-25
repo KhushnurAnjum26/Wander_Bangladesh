@@ -1,6 +1,7 @@
+
 import { useState, useEffect } from "react";
 import { api } from "../../config/api";
-import { LiveUsers, LiveApprovals, LiveBookings, LivePayments, LiveContent, LiveReports } from "./AdminLive";
+import { LiveUsers, LiveApprovals, LiveBookings, LivePayments, LiveContent, LiveReports, AdminSettings } from "./AdminLive";
 const adminContent = {
   label: "Admin",
   eyebrow: "Operations command center",
@@ -18,6 +19,7 @@ const adminContent = {
     { label: "Payouts", icon: "৳" },
     { label: "Content", icon: "▤" },
     { label: "Reports", icon: "▥" },
+    { label: "Settings", icon: "⚙" },
   ],
   metrics: [
     {
@@ -205,7 +207,7 @@ function Overview({ onNavigate }) {
 
   const metrics = stats
     ? [
-        { label: "Total revenue", value: `৳${stats.totalRevenue.toLocaleString()}`, note: `${stats.bookings} bookings`, trend: `${stats.pendingBookings} pending` },
+        { label: "Total revenue", value: `৳${stats.totalRevenue.toLocaleString()}`, note: `Commission earned: ৳${(stats.platformCommission || 0).toLocaleString()}`, trend: `${stats.pendingBookings} pending` },
         { label: "Travelers", value: stats.travellers, note: `${stats.users} total users`, trend: "Live" },
         { label: "Agencies", value: stats.agencies, note: `${stats.pendingAgencies} awaiting review`, trend: `${stats.packages} packages` },
       ]
@@ -472,7 +474,8 @@ function WorkspacePage({ page, onOpenDetail }) {
   );
 }
 
-export default function AdminDashboard({ user, onExit = () => {}, onLogout = onExit }) {
+export default function AdminDashboard({ user: initialUser, onExit = () => {}, onLogout = onExit }) {
+  const [user, setUser] = useState(initialUser);
   const displayName = user?.name || "Platform Admin";
   const initials = displayName.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const [activeNav, setActiveNav] = useState("Overview");
@@ -661,6 +664,8 @@ export default function AdminDashboard({ user, onExit = () => {}, onLogout = onE
             <LiveContent />
           ) : activeNav === "Reports" ? (
             <LiveReports />
+          ) : activeNav === "Settings" ? (
+            <AdminSettings user={user} onUserUpdate={setUser} />
           ) : (
             <WorkspacePage
               page={activeNav}
