@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, uploadImage } from '../../config/api';
+import RestaurantImport from './RestaurantImport';
 
 // Admin: edit every part of a division page (general info + all 6 sections) without touching the database.
 
@@ -300,6 +301,7 @@ export default function DivisionEditor() {
   const [tab, setTab] = useState('general');
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [newDiv, setNewDiv] = useState({ id: '', name: '', description: '' });
 
   const loadList = () =>
@@ -353,7 +355,10 @@ export default function DivisionEditor() {
           </button>
         ))}
         <Btn tone="ghost" onClick={() => setCreating(!creating)}>{creating ? 'Cancel' : '+ New division'}</Btn>
+        <Btn tone="earth" onClick={() => setImporting(!importing)}>⬆ Import restaurants (CSV)</Btn>
       </div>
+
+      {importing && <RestaurantImport onClose={() => setImporting(false)} onDone={() => { refresh(); setTab('restaurants'); }} />}
 
       {creating && (
         <form onSubmit={createDivision} className="p-5 bg-cream-dark/60 border-b border-mist/60 grid sm:grid-cols-3 gap-3 items-end">

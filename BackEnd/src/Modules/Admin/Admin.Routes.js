@@ -3,6 +3,7 @@ import * as C from './Admin.Controller.js';
 import authenticate from '../../Middlewares/Authenticate.js';
 import authorizeRole from '../../Middlewares/AuthorizeRole.js';
 import { uploadImage } from './Admin.Upload.js';
+import { importRestaurantsHandler } from './Admin.Import.js';
 
 const router = Router();
 router.use(authenticate, authorizeRole('admin')); // every route below = admin only
@@ -61,5 +62,8 @@ router.put('/settings', C.saveSettings);          // body: { commissionRate: 0.1
 
 // Image upload (form-data, field "image") -> { url }
 router.post('/upload', uploadImage);
+
+// Bulk import restaurants from CSV (form-data: file, dryRun=true|false)
+router.post('/import/restaurants', importRestaurantsHandler);
 
 export default router;
