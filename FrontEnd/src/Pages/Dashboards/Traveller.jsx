@@ -755,10 +755,11 @@ export default function Traveller({ user, onExit = () => { } }) {
             return { label: 'Create experience', icon: 'plus' };
         return { label: 'Review approvals', icon: 'shield' };
     }, [role]);
-    return (<div className="min-h-screen bg-cream text-bark flex">
-      {sidebarOpen && (<button className="fixed inset-0 z-40 bg-forest/40 lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close navigation"/>)}
+    // 4rem = height of the fixed site Navbar
+    return (<div className="min-h-[calc(100vh-4rem)] bg-cream text-bark flex">
+      {sidebarOpen && (<button className="fixed inset-x-0 top-16 bottom-0 z-[39] bg-forest/40 lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close navigation"/>)}
 
-      <aside className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-forest-dark text-cream flex flex-col transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+      <aside className={`fixed lg:sticky top-16 left-0 z-40 h-[calc(100vh-4rem)] w-72 bg-forest-dark text-cream flex flex-col transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="h-20 px-6 flex items-center border-b border-cream/10">
           <button onClick={onExit} className="flex items-center gap-3 text-left">
             <span className="w-10 h-10 rounded-full bg-earth flex items-center justify-center font-[var(--font-display)] font-semibold">R</span>
@@ -770,7 +771,7 @@ export default function Traveller({ user, onExit = () => { } }) {
         </div>
 
 
-        <nav className="flex-1 px-4 py-3 space-y-1">
+        <nav className="flex-1 overflow-y-auto px-4 py-3 space-y-1">
           {content.nav.map((item) => (<button key={item.label} onClick={() => { setActiveNav(item.label); setDetailView(null); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeNav === item.label ? 'bg-cream text-forest-dark' : 'text-cream/60 hover:bg-cream/5 hover:text-cream'}`}>
               <Icon name={item.icon}/>
               {item.label}
@@ -791,7 +792,7 @@ export default function Traveller({ user, onExit = () => { } }) {
       </aside>
 
       <main className="min-w-0 flex-1">
-        <header className="h-20 px-5 md:px-8 xl:px-12 flex items-center gap-4 bg-cream/95 backdrop-blur-sm border-b border-mist/60 sticky top-0 z-30">
+        <header className="h-20 px-5 md:px-8 xl:px-12 flex items-center gap-4 bg-cream/95 backdrop-blur-sm border-b border-mist/60 sticky top-16 z-30">
           <button className="lg:hidden p-2 text-forest" onClick={() => setSidebarOpen(true)} aria-label="Open navigation"><Icon name="menu"/></button>
           <button onClick={() => setDetailView('global-search')} className="hidden sm:flex items-center gap-3 bg-cream-dark/70 rounded-full px-4 py-2.5 w-full max-w-sm text-mist text-left">
             <Icon name="search" className="w-4 h-4"/>

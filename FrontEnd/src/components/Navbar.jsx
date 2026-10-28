@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react';
+import SearchBox from './SearchBox';
 
 export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
   const [scrolled, setScrolled] = useState(false);
@@ -58,6 +59,7 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
           {[
             { label: 'Home', page: 'home' },
             { label: 'Divisions', page: 'divisions' },
+            { label: 'Contact', page: 'contact' },
           ].map(({ label, page }) => (
             <button
               key={page}
@@ -82,6 +84,12 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
               />
             </button>
           ))}
+
+          {/* <SearchBox onNavigate={onNavigate} variant="nav" light={isHome && !scrolled} /> */}
+
+          {(!isHome || scrolled) && (
+            <SearchBox onNavigate={onNavigate} variant="nav" />
+          )}
 
           {/* Role-specific portal button */}
           {dashboardLabel && (
@@ -156,6 +164,18 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
           >
             Divisions
           </button>
+
+          <button
+            onClick={() => {
+              onNavigate('contact');
+              setMenuOpen(false);
+            }}
+            className="text-left text-sm font-medium text-[#2a1a0e] hover:text-[#1e3d28]"
+          >
+            Contact
+          </button>
+
+          <SearchBox onNavigate={onNavigate} variant="full" onDone={() => setMenuOpen(false)} />
 
                {dashboardLabel && (
             <button

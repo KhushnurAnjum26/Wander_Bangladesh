@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { divisions as allDivisions } from "../data/bangladesh";
 import BangladeshMap from "../components/BangladeshMap";
+import SearchBox from "../components/SearchBox";
+import ContactStrip from "../components/ContactStrip";
 
 // Only these divisions are live. Others belong to teammates.
 const ACTIVE_NAMES = ["dhaka", "chattogram", "chittagong", "sylhet"];
@@ -67,6 +69,9 @@ function Home({ onNavigate }) {
           >
             Mangrove forests. Tea gardens. Golden beaches. Ancient cities. One unforgettable country.
           </p>
+          <div className="mb-6">
+            <SearchBox onNavigate={onNavigate} variant="hero" />
+          </div>
           <div className="flex flex-wrap gap-4">
             <button
               onClick={() => onNavigate("divisions")}
@@ -79,6 +84,12 @@ function Home({ onNavigate }) {
               className="px-8 py-3.5 border border-cream/40 text-cream text-sm font-semibold rounded-full hover:bg-cream/10 transition-colors"
             >
               Plan Your Journey
+            </button>
+            <button
+              onClick={() => onNavigate("contact")}
+              className="px-8 py-3.5 border border-cream/40 text-cream text-sm font-semibold rounded-full hover:bg-cream/10 transition-colors"
+            >
+              Contact Us
             </button>
           </div>
         </div>
@@ -242,6 +253,8 @@ function Home({ onNavigate }) {
         </div>
       </section>
 
+      <ContactStrip onNavigate={onNavigate} />
+
       {/* FOOTER */}
       <footer className="border-t border-mist py-10">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
@@ -258,7 +271,7 @@ function Home({ onNavigate }) {
           </p>
           <div className="flex gap-5 text-xs text-[#6a5a48]">
             <button className="hover:text-forest transition-colors">About</button>
-            <button className="hover:text-forest transition-colors">Contact</button>
+            <button onClick={() => onNavigate("contact")} className="hover:text-forest transition-colors">Contact</button>
             <button className="hover:text-forest transition-colors">Privacy</button>
           </div>
         </div>
