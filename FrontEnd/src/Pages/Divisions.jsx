@@ -2,6 +2,10 @@ import { useState, useEffect } from "react";
 import { divisions as localDivisions } from "../data/bangladesh";
 import { api } from "../config/api";
 import BangladeshMap from "../components/BangladeshMap";
+import ImageSlider from "../components/ImageSlider";
+import { images } from "../data/divisionImages";
+
+const EXPLORE_IMAGES = [images.wetlands, images.heritage, images.lake, images.mosque, images.dhaka, images.tea]; // edit links here
 
 // Used only if the backend is offline. Normally "isPublished" comes from the database.
 const LOCAL_ACTIVE = ["dhaka", "chattogram", "sylhet", "mymensingh", "barishal", "khulna", "rajshahi", "rangpur"];
@@ -48,26 +52,34 @@ function Divisions({ onNavigate }) {
     {
       /* Page header */
     }
-    <div className="bg-[#1e3d28] text-[#f5ede0] py-16 md:py-20 px-6">
-      <div className="max-w-7xl mx-auto">
-        <button
-          onClick={() => onNavigate("home")}
-          className="flex items-center gap-2 text-[#c8d4c0] text-sm mb-6 hover:text-[#f5ede0] transition-colors"
-        >
-          <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
-            <path d="M13 8H3M7 12l-4-4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Back to Home
-        </button>
-        <p className="text-[#c4602a] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
-          Eight Divisions
-        </p>
-        <h1 className="font-[var(--font-display)] text-4xl md:text-6xl font-light mb-4">
-          Explore Bangladesh's Divisions
-        </h1>
-        <p className="text-[#c8d4c0] text-lg max-w-xl">
-          Filter by division or interest to find your perfect Bangladesh destination.
-        </p>
+    <div className="relative overflow-hidden bg-[#1e3d28] text-[#f5ede0] min-h-[460px] md:min-h-[560px] flex items-center py-16">
+      <ImageSlider images={EXPLORE_IMAGES} interval={5000} showArrows dotsClass="bottom-5" />
+      {/* soft dark fade from the left, so the text is readable without a box */}
+      <div className="absolute inset-0 bg-linear-to-r from-[#132818]/90 via-[#132818]/50 to-transparent" />
+
+      {/* Text sits on the left side of the screen */}
+      <div className="relative z-10 w-full px-6 md:px-12 lg:px-20">
+        <div className="max-w-2xl">
+          <button
+            onClick={() => onNavigate("home")}
+            className="group inline-flex items-center gap-2.5 mb-8 px-5 py-2.5 rounded-full border border-white/40 bg-white/10 backdrop-blur-sm text-white text-base font-medium hover:bg-[#c4602a] hover:border-[#c4602a] transition-all duration-300"
+          >
+            <svg className="w-5 h-5 transition-transform duration-300 group-hover:-translate-x-1" viewBox="0 0 16 16" fill="none">
+              <path d="M13 8H3M7 12l-4-4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Back to Home
+          </button>
+          <p className="text-[#f0914f] text-sm md:text-base font-semibold tracking-[0.2em] uppercase mb-3">
+            Eight Divisions
+          </p>
+          <h1 className="font-[var(--font-display)] text-4xl md:text-5xl lg:text-6xl font-light leading-tight mb-4">
+            Explore Bangladesh's Divisions
+          </h1>
+          <div className="w-16 h-1 bg-[#c4602a] rounded-full mb-4" />
+          <p className="text-[#f0e6d8] text-lg md:text-xl leading-relaxed">
+            Filter by division or interest to find your perfect Bangladesh destination.
+          </p>
+        </div>
       </div>
     </div>
 

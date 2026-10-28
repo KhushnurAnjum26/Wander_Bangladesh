@@ -26,3 +26,22 @@ export async function uploadImage(file) {
   if (!res.ok) throw new Error(json.message || 'Upload failed');
   return json.data.url;
 }
+
+// Download a text/file response (itinerary, receipt) with the login token attached.
+export async function downloadFile(path, fallbackName = 'download.txt') {
+  const res = await fetch(`/api${path}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+  if (!res.ok) {
+    const json = await res.json().catch(() => ({}));
+    throw new Error(json.message || 'Download failed');
+  }
+  const match = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') || '');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = match ? match[1] : fallbackName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
