@@ -2,7 +2,12 @@ import Package from '../../Models/Package.js';
 import { ApiError } from '../../Utils/ApiResponse.js';
 
 export const getPackages = ({ division, category, minPrice, maxPrice }) => {
-  const filter = { isActive: true };
+  // Public list: only packages the agency has published.
+  // Old documents without a status field still show.
+  const filter = {
+    isActive: true,
+    $or: [{ status: 'published' }, { status: { $exists: false } }],
+  };
   if (division) filter.division = division;
   if (category) filter.category = category;
   if (minPrice || maxPrice) filter.price = { ...(minPrice && { $gte: +minPrice }), ...(maxPrice && { $lte: +maxPrice }) };

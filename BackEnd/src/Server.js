@@ -14,7 +14,8 @@ import packageRoutes from './Modules/Packages/Package.Routes.js';
 import bookingRoutes from './Modules/Bookings/Booking.Routes.js';
 import paymentRoutes from './Modules/Payments/Payment.Routes.js';
 import reportRoutes from './Modules/Reports/Report.Routes.js';
-// import reviewRoutes from './Modules/Reviews/Review.Routes.js';
+import reviewRoutes from './Modules/Reviews/Review.Routes.js';
+import statsRoutes from './Modules/Stats/Stats.Routes.js';
 
 // Teammate's traveller modules
 import messageRoutes from './Modules/Messages/Message.Routes.js';
@@ -43,7 +44,8 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/package-bookings', packageBookingRoutes);
 app.use('/api/recommendations', recommendationRoutes); // AI dining assistant
-// app.use('/api/reviews', reviewRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/stats', statsRoutes);
 
 app.use('/api/messages', messageRoutes);
 app.use('/api/notifications', notificationRoutes);

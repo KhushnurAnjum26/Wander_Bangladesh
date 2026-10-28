@@ -3,13 +3,16 @@ import { divisions as allDivisions } from "../data/bangladesh";
 import BangladeshMap from "../components/BangladeshMap";
 import ImageSlider from "../components/ImageSlider";
 import { images } from "../data/divisionImages";
+import { api } from "../config/api";
 
-// Only these divisions are live. Others belong to teammates.
+// How many division cards to show on Home (View all shows the rest)
+const FEATURED_DIVISIONS = 3;
+
+// Offline fallback: used only when the API is unreachable.
 const ACTIVE_NAMES = ["dhaka", "chattogram", "chittagong", "sylhet"];
-const divisions = allDivisions.filter((d) =>
+const LOCAL_ACTIVE = allDivisions.filter((d) =>
   ACTIVE_NAMES.some((n) => d.name.toLowerCase().includes(n))
 );
-const isActiveDivision = (id) => divisions.some((d) => d.id === id);
 
 const HERO_IMAGES = [
   "https://images.unsplash.com/photo-1577624060070-ca1afe89ddad?w=1800&h=1000&fit=crop&auto=format",
@@ -20,9 +23,11 @@ const HERO_IMAGES = [
   images.boats,
 ]; // add or remove image links here
 
-const STATS = [
+// Live numbers come from GET /api/stats; the rest are fixed facts about Bangladesh.
+const buildStats = (live) => [
   { value: "8", label: "Divisions" },
-  { value: "50+", label: "Featured Places" },
+  { value: live ? `${live.places}+` : "50+", label: "Featured Places" },
+  { value: live ? String(live.packages) : "-", label: "Tour Packages" },
   { value: "700+", label: "Rivers" },
   { value: "120 km", label: "Natural Sea Beach" },
   { value: "3", label: "UNESCO World Heritage Sites" },
@@ -30,9 +35,36 @@ const STATS = [
 
 function Home({ onNavigate }) {
   const [hoveredProvince, setHoveredProvince] = useState(null);
+  const [divisions, setDivisions] = useState(LOCAL_ACTIVE);
+  const [liveStats, setLiveStats] = useState(null);
+  const [featured, setFeatured] = useState([]);
+  const isActiveDivision = (id) => divisions.some((d) => d.id === id);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    // Published divisions from the database
+    api("/divisions?published=true", { auth: false })
+      .then((d) => { if (d?.length) setDivisions(d); })
+      .catch((e) => console.warn("Using local divisions:", e.message));
+
+    // Stats bar numbers
+    api("/stats", { auth: false })
+      .then(setLiveStats)
+      .catch(() => {});
+
+    // Top-rated tour packages
+    api("/packages", { auth: false })
+      .then((list) =>
+        setFeatured(
+          [...(list || [])]
+            // only packages the agency has published (hide draft / paused)
+            .filter((p) => !p.status || p.status === "published")
+            .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+            .slice(0, 3)
+        )
+      )
+      .catch(() => {});
   }, []);
 
   return (
@@ -99,7 +131,7 @@ function Home({ onNavigate }) {
       <section className="bg-forest text-cream">
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex flex-wrap justify-between gap-y-4">
-            {STATS.map((s) => (
+            {buildStats(liveStats).map((s) => (
               <div key={s.label} className="text-center px-4">
                 <div className="font-display text-2xl md:text-3xl font-semibold text-earth">
                   {s.value}
@@ -163,7 +195,7 @@ function Home({ onNavigate }) {
           <div className="flex items-end justify-between mb-12">
            <div>
              <p className="text-earth text-xs font-semibold tracking-[0.2em] uppercase mb-3">
-              Eight Divisions
+              Featured Divisions
              </p>
              <h2 className="font-display text-forest text-4xl md:text-5xl font-light">
                  Where do you want to go?
@@ -193,7 +225,7 @@ function Home({ onNavigate }) {
 
     {/* Active division cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {divisions.map((div) => (
+            {divisions.slice(0, FEATURED_DIVISIONS).map((div) => (
               <ProvinceCard
                 key={div.id}
                 division={div}
@@ -208,6 +240,58 @@ function Home({ onNavigate }) {
 
 
 
+
+      {/* FEATURED PACKAGES (hidden until agencies publish packages) */}
+      {featured.length > 0 && (
+        <section className="max-w-7xl mx-auto px-6 py-20">
+          <p className="text-earth text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+            Popular Tours
+          </p>
+          <div className="flex items-end justify-between mb-10">
+            <h2 className="font-display text-forest text-4xl md:text-5xl font-light">
+              Top-rated packages
+            </h2>
+            <button
+              onClick={() => onNavigate("packages")}
+              className="text-sm font-medium text-[#4a3a28] hover:text-forest transition-colors"
+            >
+              View all packages →
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {featured.map((p) => (
+              <div
+                key={p._id}
+                onClick={() => onNavigate("packages")}
+                className="bg-cream rounded-2xl overflow-hidden border border-[#d4c8b8] hover:border-forest hover:shadow-lg transition-all cursor-pointer"
+              >
+                <div className="h-44 bg-[#d4c8b8]">
+                  {(p.images?.[0] || divisions.find((d) => d.id === p.division)?.cardImage) && (
+                    <img
+                      src={p.images?.[0] || divisions.find((d) => d.id === p.division)?.cardImage}
+                      alt={p.title}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                </div>
+                <div className="p-5">
+                  <p className="text-earth text-[10px] font-bold uppercase tracking-wider mb-1">
+                    {p.division} · {p.durationDays} days
+                  </p>
+                  <h3 className="font-display text-forest text-lg font-semibold mb-2">{p.title}</h3>
+                  <div className="flex items-center justify-between text-sm text-[#4a3a28]">
+                    <span>৳{Number(p.price).toLocaleString()}</span>
+                    <span>{p.rating ? `★ ${p.rating}` : "New"}</span>
+                  </div>
+                  {p.agency?.name && (
+                    <p className="text-xs text-[#8a7a68] mt-2">by {p.agency.name}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* CALL TO ACTION */}
       <section className="max-w-7xl mx-auto px-6 py-24">
@@ -299,12 +383,12 @@ function ProvinceCard({ division, onHover, onLeave, onClick }) {
         </h3>
         <p className="text-earth text-xs font-medium italic mb-3">{division.tagline}</p>
         <p className="text-[#4a3a28] text-sm leading-relaxed mb-4 line-clamp-2">
-          {division.description.substring(0, 110)}…
+          {(division.description || "").substring(0, 110)}…
         </p>
 
         {/* Tags */}
         <div className="flex flex-wrap gap-1.5 mb-4">
-          {division.tags.slice(0, 3).map((tag) => (
+          {(division.tags || []).slice(0, 3).map((tag) => (
             <span
               key={tag}
               className="px-2.5 py-0.5 bg-sand text-[#4a3a28] text-[10px] font-medium rounded-full"

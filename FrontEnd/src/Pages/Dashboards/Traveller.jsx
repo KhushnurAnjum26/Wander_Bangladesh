@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import ReviewBox from './ReviewBox';
 import { api, downloadFile } from '../../config/api';
 
 /* ------------------------------------------------------------------ *
@@ -386,6 +387,7 @@ function JourneyDetail({ id, onBack, go }) {
               {['Planning', 'Cancelled'].includes(b.status) && <button disabled={!!busy} onClick={remove} className="w-full py-3 rounded-xl border border-cream/20 text-sm font-semibold hover:bg-cream/10 disabled:opacity-50">Delete journey</button>}
             </div>
           </div>
+          {isPackage && b.status !== 'Cancelled' && <ReviewBox packageId={b.packageId} completed={b.status === 'Completed'} />}
           <div className="bg-fog border border-mist/60 rounded-2xl p-6">
             <p className="text-xs text-bark/45">Need assistance?</p><p className="font-semibold text-forest mt-1">Contact platform support</p>
             <button onClick={() => go({ name: 'support', ref: b.reference })} className="text-earth text-sm font-semibold mt-4">Open support</button>
