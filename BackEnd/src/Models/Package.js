@@ -10,7 +10,9 @@ const packageSchema = new mongoose.Schema({
   images: [String],
   category: { type: String, enum: ['adventure', 'cultural', 'nature', 'water', 'wellness'] },
   agency: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  isActive: { type: Boolean, default: true },
+  isActive: { type: Boolean, default: true },          // admin switch: false = hidden by admin
+  status: { type: String, enum: ['draft', 'published', 'paused'], default: 'published' }, // agency switch
+  availableDates: [Date],
   rating: { type: Number, default: 0 },
 }, { timestamps: true });
 
