@@ -1,7 +1,7 @@
-
 import { useState, useEffect } from "react";
 import { api } from "../../config/api";
 import { LiveUsers, LiveApprovals, LiveBookings, LivePayments, LiveContent, LiveReports, LiveSupport, AdminSettings } from "./AdminLive";
+import AdminContact from "./AdminContact";
 const adminContent = {
   label: "Admin",
   eyebrow: "Operations command center",
@@ -21,6 +21,7 @@ const adminContent = {
     { label: "Content", icon: "▤" },
     { label: "Reports", icon: "▥" },
     { label: "Support", icon: "✉" },
+    { label: "Contact", icon: "✉" },
     { label: "Settings", icon: "⚙" },
   ],
   // shown for a moment while the real numbers load
@@ -215,7 +216,7 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [alerts, setAlerts] = useState({ pendingAgencies: 0, openReports: 0, openSupport: 0 });
   const loadAlerts = () =>
-    api("/admin/stats").then((s) => setAlerts({ pendingAgencies: s.pendingAgencies || 0, openReports: s.openReports || 0, openSupport: s.openSupport || 0 })).catch(() => {});
+    api("/admin/stats").then((s) => setAlerts({ pendingAgencies: s.pendingAgencies || 0, openReports: s.openReports || 0, openSupport: s.openSupport || 0 })).catch(() => { });
 
   const [pendingCount, setPendingCount] = useState(0);
   const loadPending = () =>
@@ -232,19 +233,20 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
   };
 
   return (
-    <div className="min-h-screen bg-cream text-bark flex">
+    // 4rem = height of the fixed site Navbar
+    <div className="min-h-[calc(100vh-4rem)] bg-cream text-bark flex">
       {sidebarOpen && (
         <button
-          className="fixed inset-0 z-40 bg-forest/40 lg:hidden"
+          className="fixed inset-x-0 top-16 bottom-0 z-[39] bg-forest/40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-label="Close navigation"
         />
       )}
 
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-forest-dark text-cream flex flex-col transition-transform duration-300 ${sidebarOpen
-            ? "translate-x-0"
-            : "-translate-x-full lg:translate-x-0"
+        className={`fixed lg:sticky top-16 left-0 z-40 h-[calc(100vh-4rem)] w-72 bg-forest-dark text-cream flex flex-col transition-transform duration-300 ${sidebarOpen
+          ? "translate-x-0"
+          : "-translate-x-full lg:translate-x-0"
           }`}
       >
         <div className="h-20 px-6 flex items-center border-b border-cream/10">
@@ -263,14 +265,14 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
           </button>
         </div>
 
-        <nav className="flex-1 px-4 py-5 space-y-1">
+        <nav className="flex-1 overflow-y-auto px-4 py-5 space-y-1">
           {adminContent.nav.map((item) => (
             <button
               key={item.label}
               onClick={() => navigate(item.label)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${activeNav === item.label
-                  ? "bg-cream text-forest-dark"
-                  : "text-cream/60 hover:bg-cream/5 hover:text-cream"
+                ? "bg-cream text-forest-dark"
+                : "text-cream/60 hover:bg-cream/5 hover:text-cream"
                 }`}
             >
               <span className="w-6 text-center text-lg">{item.icon}</span>
@@ -313,7 +315,7 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
       </aside>
 
       <main className="min-w-0 flex-1">
-        <header className="h-20 px-5 md:px-8 xl:px-12 flex items-center gap-4 bg-cream/95 border-b border-mist/60 sticky top-0 z-30">
+        <header className="h-20 px-5 md:px-8 xl:px-12 flex items-center gap-4 bg-cream/95 border-b border-mist/60 sticky top-16 z-30">
           <button
             className="lg:hidden p-2 text-forest"
             onClick={() => setSidebarOpen(true)}
@@ -384,6 +386,8 @@ export default function AdminDashboard({ user: initialUser, onExit = () => { }, 
             <LiveReports />
           ) : activeNav === "Support" ? (
             <LiveSupport onChange={loadAlerts} />
+          ) : activeNav === "Contact" ? (
+            <AdminContact />
           ) : activeNav === "Settings" ? (
             <AdminSettings user={user} onUserUpdate={setUser} />
           ) : (

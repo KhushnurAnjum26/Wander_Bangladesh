@@ -966,7 +966,7 @@ export default function Traveller({ user, onExit = () => { }, onLogout }) {
     return (<div className="min-h-screen bg-cream text-bark flex">
       {sidebarOpen && (<button className="fixed inset-0 z-40 bg-forest/40 lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close navigation"/>)}
 
-      <aside className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-forest-dark text-cream flex flex-col transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+      <aside className={`fixed lg:sticky top-16 left-0 z-40 h-[calc(100vh-4rem)] w-72 bg-forest-dark text-cream flex flex-col transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="h-20 px-6 flex items-center border-b border-cream/10">
           <button onClick={onExit} className="flex items-center gap-3 text-left">
             <span className="w-10 h-10 rounded-full bg-earth flex items-center justify-center font-[var(--font-display)] font-semibold">W</span>
@@ -991,7 +991,7 @@ export default function Traveller({ user, onExit = () => { }, onLogout }) {
       </aside>
 
       <main className="min-w-0 flex-1">
-        <header className="h-20 px-5 md:px-8 xl:px-12 flex items-center gap-4 bg-cream/95 backdrop-blur-sm border-b border-mist/60 sticky top-0 z-30">
+        <header className="h-20 px-5 md:px-8 xl:px-12 flex items-center gap-4 bg-cream/95 backdrop-blur-sm border-b border-mist/60 sticky top-16 z-30">
           <button className="lg:hidden p-2 text-forest" onClick={() => setSidebarOpen(true)} aria-label="Open navigation"><Icon name="menu"/></button>
           <button onClick={() => go({ name: 'search' })} className="hidden sm:flex items-center gap-3 bg-cream-dark/70 rounded-full px-4 py-2.5 w-full max-w-sm text-mist text-left">
             <Icon name="search" className="w-4 h-4"/><span className="text-sm">Search journeys, payments, messages</span>
