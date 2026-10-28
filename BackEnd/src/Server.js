@@ -24,6 +24,9 @@ import travellerRoutes from './Modules/Traveller/Traveller.Routes.js';
 import savedPlaceRoutes from './Modules/SavedPlaces/SavedPlace.Routes.js';
 import packageBookingRoutes from './Modules/Bookings/PackageBooking.Routes.js';
 import recommendationRoutes from './Modules/Recommendations/Recommendation.Routes.js';
+import agencyRoutes from './Modules/Agency/Agency.Routes.js';
+import contactRoutes from './Modules/Contact/Contact.Routes.js';
+
 
 const app = express();
 
@@ -50,6 +53,9 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/traveller', travellerRoutes);
 app.use('/api/saved-places', savedPlaceRoutes);
+app.use('/api/agency', agencyRoutes);
+app.use('/api/contact', contactRoutes);
+
 
 // Images uploaded from the admin dashboard (when Cloudinary isn't configured)
 app.use('/api/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));

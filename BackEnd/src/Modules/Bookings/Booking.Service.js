@@ -5,7 +5,7 @@ import { notify } from '../Notifications/Notification.Service.js';
 
 export const createBooking = async ({ packageId, travelDate, people = 1 }, user) => {
   const pkg = await Package.findById(packageId);
-  if (!pkg || !pkg.isActive) throw new ApiError(404, 'Package not available');
+  if (!pkg || !pkg.isActive || ['draft', 'paused'].includes(pkg.status)) throw new ApiError(404, 'Package not available');
   if (!travelDate || new Date(travelDate) < new Date()) throw new ApiError(400, 'Choose a future travel date');
   if (people < 1 || people > pkg.maxPeople) throw new ApiError(400, `People must be 1–${pkg.maxPeople}`);
 
