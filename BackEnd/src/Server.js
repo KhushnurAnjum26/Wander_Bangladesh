@@ -26,7 +26,7 @@ import contactRoutes from './Modules/Contact/Contact.Routes.js';
 import packageBookingRoutes from './Modules/Bookings/PackageBooking.Routes.js';
 import recommendationRoutes from './Modules/Recommendations/Recommendation.Routes.js';
 import agencyRoutes from './Modules/Agency/Agency.Routes.js';
-import contactRoutes from './Modules/Contact/Contact.Routes.js';
+// import contactRoutes from './Modules/Contact/Contact.Routes.js';
 
 
 const app = express();
@@ -60,7 +60,7 @@ app.use('/api/contact', contactRoutes);
 
 // Images uploaded from the admin dashboard (when Cloudinary isn't configured)
 app.use('/api/uploads', express.static(UPLOAD_DIR, { maxAge: '7d' }));
-app.use('/api/contact', contactRoutes);
+// app.use('/api/contact', contactRoutes);
 app.use((req, res) => res.status(404).json({ success: false, message: `Route not found: ${req.originalUrl}` }));
 app.use(errorHandler);
 
