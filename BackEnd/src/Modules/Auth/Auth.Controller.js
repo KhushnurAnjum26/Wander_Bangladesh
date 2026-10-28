@@ -11,6 +11,9 @@ export const login = async (req, res, next) => {
   catch (err) { next(err); }
 };
 
+// Tokens are stateless, so logging out means the frontend forgets the token; this endpoint just confirms it.
+export const logout = (req, res) => sendSuccess(res, null, 'Logged out');
+
 export const me = (req, res) => sendSuccess(res, AuthService.getMe(req.user));
 
 export const changePassword = async (req, res, next) => {
