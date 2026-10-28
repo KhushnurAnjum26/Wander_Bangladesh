@@ -1,5 +1,5 @@
-
 import { useState, useEffect } from 'react';
+import SearchBox from './SearchBox';
 
 export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
   const [scrolled, setScrolled] = useState(false);
@@ -38,12 +38,12 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
           onClick={() => onNavigate('home')}
           className="flex items-center gap-2 group"
         >
-          <div className="w-8 h-8 rounded-full bg-[#1e3d28] flex items-center justify-center text-[#f5ede0] text-xs font-bold tracking-wider font-[var(--font-display)]">
+          <div className="w-10 h-10 rounded-full bg-[#1e3d28] flex items-center justify-center text-[#f5ede0] text-sm font-bold tracking-wider font-[var(--font-display)]">
             R
           </div>
 
           <span
-            className={`font-[var(--font-display)] font-semibold text-lg tracking-tight transition-colors ${
+            className={`font-[var(--font-display)] font-semibold text-2xl tracking-tight transition-colors ${
               scrolled || !isHome
                 ? 'text-[#1e3d28]'
                 : 'text-[#f5ede0]'
@@ -54,15 +54,16 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
         </button>
 
         {/* Desktop navigation */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-10">
           {[
             { label: 'Home', page: 'home' },
             { label: 'Divisions', page: 'divisions' },
+            { label: 'Contact', page: 'contact' },
           ].map(({ label, page }) => (
             <button
               key={page}
               onClick={() => onNavigate(page)}
-              className={`text-sm font-medium tracking-wide transition-colors relative group ${
+              className={`text-lg font-medium tracking-wide transition-colors relative group ${
                 scrolled || !isHome
                   ? currentPage === page
                     ? 'text-[#c4602a]'
@@ -83,11 +84,17 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
             </button>
           ))}
 
+          {/* <SearchBox onNavigate={onNavigate} variant="nav" light={isHome && !scrolled} /> */}
+
+          {(!isHome || scrolled) && (
+            <SearchBox onNavigate={onNavigate} variant="nav" />
+          )}
+
           {/* Role-specific portal button */}
           {dashboardLabel && (
             <button
               onClick={openDashboard}
-              className="ml-2 px-5 py-2 bg-[#1e3d28] text-[#f5ede0] text-sm font-medium rounded-full hover:bg-[#2d5a3c] transition-colors"
+              className="ml-2 px-6 py-2.5 bg-[#1e3d28] text-[#f5ede0] text-base font-medium rounded-full hover:bg-[#2d5a3c] transition-colors"
             >
               {dashboardLabel}
             </button>
@@ -96,14 +103,14 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
           {user ? (
             <button
               onClick={onLogout}
-              className="px-5 py-2 border border-[#1e3d28] text-[#1e3d28] bg-[#f5ede0] text-sm font-medium rounded-full hover:bg-[#1e3d28] hover:text-[#f5ede0] transition-colors"
+              className="px-6 py-2.5 border border-[#1e3d28] text-[#1e3d28] bg-[#f5ede0] text-base font-medium rounded-full hover:bg-[#1e3d28] hover:text-[#f5ede0] transition-colors"
             >
               Log out
             </button>
           ) : (
             <button
               onClick={() => onNavigate('login')}
-              className="ml-2 px-5 py-2 bg-[#c4602a] text-[#f5ede0] text-sm font-medium rounded-full hover:bg-[#a84f21] transition-colors"
+              className="ml-2 px-6 py-2.5 bg-[#c4602a] text-[#f5ede0] text-base font-medium rounded-full hover:bg-[#a84f21] transition-colors"
             >
               Log in
             </button>
@@ -142,7 +149,7 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
               onNavigate('home');
               setMenuOpen(false);
             }}
-            className="text-left text-sm font-medium text-[#2a1a0e] hover:text-[#1e3d28]"
+            className="text-left text-base font-medium text-[#2a1a0e] hover:text-[#1e3d28]"
           >
             Home
           </button>
@@ -152,15 +159,27 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
               onNavigate('divisions');
               setMenuOpen(false);
             }}
-            className="text-left text-sm font-medium text-[#2a1a0e] hover:text-[#1e3d28]"
+            className="text-left text-base font-medium text-[#2a1a0e] hover:text-[#1e3d28]"
           >
             Divisions
           </button>
 
+          <button
+            onClick={() => {
+              onNavigate('contact');
+              setMenuOpen(false);
+            }}
+            className="text-left text-sm font-medium text-[#2a1a0e] hover:text-[#1e3d28]"
+          >
+            Contact
+          </button>
+
+          <SearchBox onNavigate={onNavigate} variant="full" onDone={() => setMenuOpen(false)} />
+
                {dashboardLabel && (
             <button
               onClick={openDashboard}
-              className="px-5 py-2 bg-[#1e3d28] text-[#f5ede0] text-sm font-medium rounded-full text-center"
+              className="px-6 py-2.5 bg-[#1e3d28] text-[#f5ede0] text-sm font-medium rounded-full text-center"
             >
               {dashboardLabel}
             </button>
@@ -169,14 +188,14 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
           {user ? (
             <button
               onClick={() => { onLogout(); setMenuOpen(false); }}
-              className="px-5 py-2 border border-[#1e3d28] text-[#1e3d28] text-sm font-medium rounded-full"
+              className="px-6 py-2.5 border border-[#1e3d28] text-[#1e3d28] text-sm font-medium rounded-full"
             >
               Log out
             </button>
           ) : (
             <button
               onClick={() => { onNavigate('login'); setMenuOpen(false); }}
-              className="px-5 py-2 bg-[#c4602a] text-[#f5ede0] text-sm font-medium rounded-full"
+              className="px-6 py-2.5 bg-[#c4602a] text-[#f5ede0] text-sm font-medium rounded-full"
             >
               Log in
             </button>

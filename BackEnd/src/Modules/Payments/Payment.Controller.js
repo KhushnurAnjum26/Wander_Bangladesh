@@ -1,5 +1,5 @@
 import * as S from './Payment.Service.js';
-import { sendSuccess } from '../../Utils/ApiResponse.js';
+import { sendSuccess, sendResponse } from '../../Utils/ApiResponse.js';
 
 const wrap = (fn) => (req, res, next) => fn(req, res).catch(next);
 const client = () => process.env.CLIENT_URL || 'http://localhost:5173';
@@ -34,3 +34,17 @@ export const ipn = async (req, res) => {
 };
 
 export const mine = wrap(async (req, res) => sendSuccess(res, await S.getMyPayments(req.user._id)));
+
+// Traveller wallet / transactions / saved methods
+export const wallet = wrap(async (req, res) => sendResponse(res, 200, await S.wallet(req.user._id)));
+export const listTransactions = wrap(async (req, res) => sendResponse(res, 200, await S.listTransactions(req.user._id, req.query.limit)));
+export const getTransaction = wrap(async (req, res) => sendResponse(res, 200, await S.getTransaction(req.user._id, req.params.id)));
+export const listMethods = wrap(async (req, res) => sendResponse(res, 200, await S.listMethods(req.user._id)));
+export const addMethod = wrap(async (req, res) => sendResponse(res, 201, await S.addMethod(req.user._id, req.body), 'Payment method added'));
+export const setDefaultMethod = wrap(async (req, res) => sendResponse(res, 200, await S.setDefaultMethod(req.user._id, req.params.id)));
+export const removeMethod = wrap(async (req, res) => sendResponse(res, 200, await S.removeMethod(req.user._id, req.params.id), 'Payment method removed'));
+export const receipt = wrap(async (req, res) => {
+  const { filename, text } = await S.receiptText(req.user, req.params.id);
+  res.set({ 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': `attachment; filename="${filename}"` });
+  res.send(text);
+});

@@ -4,6 +4,8 @@ import Navbar from './components/Navbar';
 import Home from './Pages/Home';
 import Divisions from './Pages/Divisions';
 import DivisionPage from './Pages/DivisionPage';
+import Contact from './Pages/Contact';
+import ContactStrip from './components/ContactStrip';
 import Admin from './Pages/Dashboards/Admin';
 import Agency from './Pages/Dashboards/Agency';
 import Traveller from './Pages/Dashboards/Traveller';
@@ -105,13 +107,14 @@ function App() {
         return <Traveller user={currentUser} onExit={() => navigate('home')} onLogout={handleLogout} />;
 
       case 'agency':
+        if (currentUser.isApproved) {
+          return <Agency user={currentUser} onExit={() => navigate('home')} onLogout={handleLogout} />;
+        }
         return (
           <div className="min-h-screen bg-[#f5ede0] p-8 text-center">
             <h2 className="text-2xl font-semibold">Agency Dashboard</h2>
             <p className="mt-3">Welcome, {currentUser.name}.</p>
-            {!currentUser.isApproved && (
-              <p className="mt-3 text-amber-700">Your agency is waiting for admin approval.</p>
-            )}
+            <p className="mt-3 text-amber-700">Your agency is waiting for admin approval.</p>
             <div className="mt-5 space-x-3">
               <button onClick={() => navigate('home')} className="rounded-lg bg-[#1e3d28] px-5 py-3 text-white">
                 Back to Home
@@ -139,11 +142,26 @@ function App() {
 
   const auth = AUTH_PAGES[page];
   if (auth) {
-    return auth.form === 'login'
-      ? <Login key={page} portal={auth.portal} onLogin={handleLogin} onNavigate={navigate} />
-      : <Register key={page} portal={auth.portal} onRegister={handleLogin} onNavigate={navigate} />;
+    return (
+      <div className="min-h-screen bg-[#f5ede0]">
+        <Navbar currentPage={page} onNavigate={navigate} user={currentUser} onLogout={handleLogout} />
+        <div className="pt-16">
+          {auth.form === 'login'
+            ? <Login key={page} portal={auth.portal} onLogin={handleLogin} onNavigate={navigate} />
+            : <Register key={page} portal={auth.portal} onRegister={handleLogin} onNavigate={navigate} />}
+        </div>
+      </div>
+    );
   }
-  if (page === 'dashboard') return renderDashboard();
+  // if (page === 'dashboard') return renderDashboard();
+if (page === 'dashboard') {
+  return (
+    <div className="min-h-screen bg-[#f5ede0]">
+      <Navbar currentPage={page} onNavigate={navigate} user={currentUser} onLogout={handleLogout} />
+      <div className="pt-16">{renderDashboard()}</div>
+    </div>
+  );
+}
 
   return (
     <div className="min-h-screen bg-[#f5ede0]">
@@ -152,6 +170,9 @@ function App() {
       {page === 'home' && <Home onNavigate={navigate} />}
       {page === 'divisions' && <Divisions onNavigate={navigate} />}
       {page === 'detail' && <DivisionPage divisionId={selectedDivision} onNavigate={navigate} />}
+      {page === 'contact' && <Contact onNavigate={navigate} user={currentUser} />}
+
+      {(page === 'divisions' || page === 'detail') && <ContactStrip onNavigate={navigate} />}
     </div>
   );
 }
