@@ -175,8 +175,10 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
             Contact
           </button>
 
-          <SearchBox onNavigate={onNavigate} variant="full" onDone={() => setMenuOpen(false)} />
+                    <SearchBox onNavigate={onNavigate} variant="full" onDone={() => setMenuOpen(false)} />
 
+          <button
+            onClick={() => {
               onNavigate('packages');
               setMenuOpen(false);
             }}

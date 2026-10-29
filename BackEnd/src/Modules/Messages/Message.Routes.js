@@ -4,7 +4,7 @@ import { authorizeRole } from "../../Middlewares/AuthorizeRole.js";
 import { validate } from "../../Middlewares/ValidateRequest.js";
 import { asyncHandler } from "../../Utils/AsyncHandler.js";
 import { composeSchema, replySchema } from "../../Validators/Message.Validator.js";
-import * as c from "./Message.controller.js";
+import * as c from "./Message.Controller.js";
 
 const router = Router();
 router.use(authenticate, authorizeRole("traveller"));

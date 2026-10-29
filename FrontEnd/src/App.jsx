@@ -6,7 +6,7 @@ import Divisions from './Pages/Divisions';
 import DivisionPage from './Pages/DivisionPage';
 import Contact from './Pages/Contact';
 import ContactStrip from './components/ContactStrip';
-import Packages from './Pages/Dashboards/Packages';
+import Packages from './Pages/Packages';
 import Admin from './Pages/Dashboards/Admin';
 import Agency from './Pages/Dashboards/Agency';
 import Traveller from './pages/Dashboards/Traveller';
