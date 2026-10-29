@@ -58,6 +58,7 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
           {[
             { label: 'Home', page: 'home' },
             { label: 'Divisions', page: 'divisions' },
+            { label: 'Packages', page: 'packages' },
             { label: 'Contact', page: 'contact' },
           ].map(({ label, page }) => (
             <button
@@ -162,6 +163,16 @@ export default function Navbar({ currentPage, onNavigate, user, onLogout }) {
             className="text-left text-base font-medium text-[#2a1a0e] hover:text-[#1e3d28]"
           >
             Divisions
+          </button>
+
+          <button
+            onClick={() => {
+              onNavigate('packages');
+              setMenuOpen(false);
+            }}
+            className="text-left text-base font-medium text-[#2a1a0e] hover:text-[#1e3d28]"
+          >
+            Packages
           </button>
 
           <button

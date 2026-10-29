@@ -5,6 +5,8 @@ import Home from './Pages/Home';
 import Divisions from './Pages/Divisions';
 import DivisionPage from './Pages/DivisionPage';
 import Contact from './Pages/Contact';
+import Packages from './Pages/Packages';
+import PackageDetails from './Pages/PackageDetails';
 import ContactStrip from './components/ContactStrip';
 import Admin from './Pages/Dashboards/Admin';
 import Agency from './Pages/Dashboards/Agency';
@@ -27,34 +29,46 @@ function App() {
   const readHash = () => {
     const [first, second] = window.location.hash.replace(/^#\/?/, '').split('/');
     if (first === 'division') return { page: 'detail', division: second || 'dhaka' };
+    if (first === 'package' && second) return { page: 'package', division: null, packageId: second };
     return { page: first || 'home', division: null };
   };
 
   // useState lines must come BEFORE the effects that use them
   const [page, setPage] = useState(() => readHash().page);
   const [selectedDivision, setSelectedDivision] = useState(() => readHash().division || 'dhaka');
+  const [selectedPackage, setSelectedPackage] = useState(() => readHash().packageId || null);
+  const [paymentNotice, setPaymentNotice] = useState(null); // shown after SSLCommerz sends the traveller back
   const [currentUser, setCurrentUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
 
   // Whenever the page changes, write it into the URL
   useEffect(() => {
-    const hash = page === 'home' ? '' : page === 'detail' ? `#/division/${selectedDivision}` : `#/${page}`;
+    const hash = page === 'home' ? '' : page === 'detail' ? `#/division/${selectedDivision}` : page === 'package' ? `#/package/${selectedPackage}` : `#/${page}`;
     const current = window.location.hash;
     // keep extra parts like #/dashboard/Content (the admin tab) when the page itself didn't change
     if (hash ? !current.startsWith(hash) : current) {
       window.history.pushState(null, '', hash || window.location.pathname);
     }
-  }, [page, selectedDivision]);
+  }, [page, selectedDivision, selectedPackage]);
 
   // Browser Back / Forward buttons
   useEffect(() => {
     const onPop = () => {
-      const { page: p, division } = readHash();
+      const { page: p, division, packageId } = readHash();
       if (division) setSelectedDivision(division);
+      if (packageId) setSelectedPackage(packageId);
       setPage(p);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  // SSLCommerz sends the traveller back to  /?payment=success|failed|cancelled  -> show a message, then clean the URL
+  useEffect(() => {
+    const result = new URLSearchParams(window.location.search).get('payment');
+    if (!result) return;
+    setPaymentNotice(result);
+    window.history.replaceState(null, '', window.location.pathname);
   }, []);
 
   // Stay logged in after page refresh
@@ -72,6 +86,11 @@ function App() {
   const navigate = (target, divisionId) => {
     if (divisionId) setSelectedDivision(divisionId);
     setPage(target);
+  };
+
+  const openPackage = (id) => {
+    setSelectedPackage(id);
+    setPage('package');
   };
 
   const handleLogin = (user) => {
@@ -167,10 +186,32 @@ if (page === 'dashboard') {
     <div className="min-h-screen bg-[#f5ede0]">
       <Navbar currentPage={page} onNavigate={navigate} user={currentUser} onLogout={handleLogout} />
 
-      {page === 'home' && <Home onNavigate={navigate} />}
+      {page === 'home' && <Home onNavigate={navigate} onOpenPackage={openPackage} />}
       {page === 'divisions' && <Divisions onNavigate={navigate} />}
       {page === 'detail' && <DivisionPage divisionId={selectedDivision} onNavigate={navigate} />}
       {page === 'contact' && <Contact onNavigate={navigate} user={currentUser} />}
+      {page === 'packages' && <Packages onOpenPackage={openPackage} />}
+      {page === 'package' && <PackageDetails packageId={selectedPackage} user={currentUser} onNavigate={navigate} />}
+
+      {paymentNotice && (
+        <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center px-6">
+          <div className="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl">
+            <p className="text-5xl">{paymentNotice === 'success' ? '✅' : '⚠️'}</p>
+            <h2 className="font-display text-3xl text-forest mt-4">
+              {paymentNotice === 'success' ? 'Payment received' : paymentNotice === 'cancelled' ? 'Payment cancelled' : 'Payment failed'}
+            </h2>
+            <p className="text-bark/70 mt-3">
+              {paymentNotice === 'success'
+                ? 'Your trip is booked. You can see it, chat with the agency and download your itinerary from your dashboard.'
+                : 'No money was taken. Your booking is saved, so you can try paying again from your dashboard.'}
+            </p>
+            <div className="mt-6 flex gap-3 justify-center">
+              <button onClick={() => { setPaymentNotice(null); currentUser ? navigate('dashboard') : navigate('login'); }} className="px-6 py-3 rounded-full bg-forest text-cream">Go to dashboard</button>
+              <button onClick={() => setPaymentNotice(null)} className="px-6 py-3 rounded-full border border-forest text-forest">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {(page === 'divisions' || page === 'detail') && <ContactStrip onNavigate={navigate} />}
     </div>

@@ -1,3 +1,4 @@
+import FeaturedPackages from "../components/FeaturedPackages";
 import { useState, useEffect } from "react";
 import { divisions as allDivisions } from "../data/bangladesh";
 import BangladeshMap from "../components/BangladeshMap";
@@ -30,7 +31,7 @@ const STATS = [
   { value: "3", label: "UNESCO World Heritage Sites" },
 ];
 
-function Home({ onNavigate }) {
+function Home({ onNavigate, onOpenPackage }) {
   const [hoveredProvince, setHoveredProvince] = useState(null);
 
   useEffect(() => {
@@ -250,6 +251,8 @@ function Home({ onNavigate }) {
           </div>
         </div>
       </section>
+
+      <FeaturedPackages onNavigate={onNavigate} onOpenPackage={onOpenPackage} />
 
       <ContactStrip onNavigate={onNavigate} />
 
