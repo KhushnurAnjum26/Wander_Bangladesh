@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { api } from './config/api';
 import Navbar from './components/Navbar';
-import Home from './pages/Home';
+import Home from './Pages/Home';
 import Divisions from './Pages/Divisions';
 import DivisionPage from './Pages/DivisionPage';
 import Contact from './Pages/Contact';
@@ -9,7 +9,7 @@ import ContactStrip from './components/ContactStrip';
 import Packages from './Pages/Packages';
 import Admin from './Pages/Dashboards/Admin';
 import Agency from './Pages/Dashboards/Agency';
-import Traveller from './pages/Dashboards/Traveller';
+import Traveller from './Pages/Dashboards/Traveller';
 import Login from './Pages/Auth/Login';
 import Register from './Pages/Auth/Register';
 
